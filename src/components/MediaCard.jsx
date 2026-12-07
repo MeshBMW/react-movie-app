@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import useRipple from "../hooks/useRipple.js";
 import { useFavoritesContext } from "../utils/favorites-context.js";
 
@@ -10,6 +10,8 @@ const MediaCard = ({ media, mediaType, layout = "poster" }) => {
   const displayTitle = media.title ?? media.name;
   const dateStr = media.release_date ?? media.first_air_date;
 
+  const location = useLocation();
+
   const { isFavorite, toggleFavorite } = useFavoritesContext();
   const favourite = isFavorite(id, type);
   const handleClick = useRipple();
@@ -20,7 +22,7 @@ const MediaCard = ({ media, mediaType, layout = "poster" }) => {
 
   return (
       <div className={isHorizontal ? "movie-card movie-card-horizontal" : "movie-card"} onClick={handleClick}>
-        <Link to={`/${type}/${id}`}>
+        <Link to={`/${type}/${id}`} state={{backgroundLocation : location}}>
           <img src={imageSrc} alt={displayTitle} />
 
           <div className="mt-3">

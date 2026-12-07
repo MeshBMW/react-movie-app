@@ -30,14 +30,6 @@ function Wrapper({
         errorMessage={isSearchMode ? '' : errorMessage}
       />
       <MediaGrid
-        title="Brand New Movies"
-        items={newMovies}
-        mediaType="movie"
-        exploreType="movie"
-        isLoading={isLoading}
-        errorMessage={isSearchMode ? '' : errorMessage}
-      />
-      <MediaGrid
         title="Top Rated Movies"
         items={topRatedMovies}
         mediaType="movie"
