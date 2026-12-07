@@ -1,8 +1,9 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useCallback, useEffect } from "react";
 
 export function Search({ searchTerm, setSearchTerm, isSearchMode, isSearching, errorMessage, searchResultsList }) {
   const closeSearch = useCallback(() => setSearchTerm(''), [setSearchTerm]);
+  const location = useLocation();
 
   useEffect(() => {
     if (!isSearchMode) return;
@@ -43,7 +44,10 @@ export function Search({ searchTerm, setSearchTerm, isSearchMode, isSearching, e
                   const dateStr = item.release_date ?? item.first_air_date;
                   return (
                     <li key={item.id}>
-                      <Link to={`/${type}/${item.id}`} onClick={closeSearch}>
+                      <Link to={`/${type}/${item.id}`}
+                            onClick={closeSearch}
+                            state={{ backgroundLocation: location }}
+                      >
                         <img
                           src={item.poster_path
                             ? `https://image.tmdb.org/t/p/w92/${item.poster_path}`

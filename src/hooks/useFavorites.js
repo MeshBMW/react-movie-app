@@ -25,11 +25,17 @@ export function useFavorites() {
     const type = mediaType ?? getMediaType(media);
     const favourite = {...media, media_type: type};
 
-    setFavorites((prev) =>
-      prev.some((item) => item.id === media.id  && getMediaType(item) === type)
-        ? prev.filter((item) => item.id !== media.id  && getMediaType(item) === type)
-        : [...prev, favourite]
-    );
+    setFavorites((prev) => {
+      const alreadySaved = prev.some(
+          (item) => item.id === media.id && getMediaType(item) === type
+      );
+
+      return alreadySaved
+          ? prev.filter(
+              (item) => !(item.id === media.id && getMediaType(item) === type)
+          )
+          : [...prev, favourite];
+    });
   };
 
   return { favorites, isFavorite, toggleFavorite };

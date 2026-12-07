@@ -16,7 +16,6 @@ function HomePage() {
   const [popularTV, setPopularTV] = useState([]);
   const [trendingSearches, setTrendingSearches] = useState([]);
   const [horrorMovies, setHorrorMovies] = useState([]);
-  const [newMovies, setNewMovies] = useState([]);
   const [topRatedMovies, setTopRatedMovies] = useState([]);
 
   const [searchResultsList, setSearchResultsList] = useState([]);
@@ -27,7 +26,7 @@ function HomePage() {
     setErrorMessage('');
     try {
       const [
-        trendingData, tvData, horrorMoviesData, newMoviesData, topRatedData
+        trendingData, tvData, horrorMoviesData, topRatedData
       ] = await Promise.all([
         getTrendingAll(),
         discoverMedia('tv'),
@@ -38,7 +37,6 @@ function HomePage() {
       setTrendingAll((trendingData.results || []).filter((item) => item.media_type !== 'person'));
       setPopularTV(tvData.results || []);
       setHorrorMovies(horrorMoviesData.results || []);
-      setNewMovies(newMoviesData.results || []);
       setTopRatedMovies(topRatedData.results || []);
     } catch (error) {
       console.log('-[HomePage]-Error loading home sections:', error);
@@ -116,7 +114,6 @@ function HomePage() {
           searchResultsList={searchResultsList}
           trendingAll={trendingAll}
           horrorMovies={horrorMovies}
-          newMovies={newMovies}
           topRatedMovies={topRatedMovies}
           popularTV={popularTV}
           trendingSearches={trendingSearches}

@@ -1,6 +1,9 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 const TrendingMovies = ({ trendingMovies }) => {
+  const location = useLocation();
+  const backgroundLocation = location.state?.backgroundLocation ?? location;
+
   return (
     <>
       {trendingMovies.length > 0 ? (
@@ -10,7 +13,9 @@ const TrendingMovies = ({ trendingMovies }) => {
             {trendingMovies.map((movie, i) => (
               <li key={movie.$id}>
                 <p>{i+1}</p>
-                <Link to={`/${movie.media_type || "movie"}/${movie.movie_id}`}>
+                <Link to={`/${movie.media_type || "movie"}/${movie.movie_id}`}
+                   state={{ backgroundLocation }}
+                >
                   <img src={movie.poster_url} alt={movie.searchTerm || "Trending movie"} />
                 </Link>
               </li>

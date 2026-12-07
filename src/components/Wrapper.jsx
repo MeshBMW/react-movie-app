@@ -3,7 +3,7 @@ import MediaGrid from "./MediaGrid.jsx";
 import TrendingMovies from "./TrendingMovies.jsx";
 
 function Wrapper({
-  searchTerm, setSearchTerm, isLoading, errorMessage, isSearchMode, isSearching, newMovies,
+  searchTerm, setSearchTerm, isLoading, errorMessage, isSearchMode, isSearching,
   searchResultsList, trendingAll, popularTV, trendingSearches, horrorMovies, topRatedMovies
 }) {
   return (

@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 function MediaRow({ title, items, mediaType }) {
   const scrollRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const location = useLocation();
+  const backgroundLocation = location.state?.backgroundLocation ?? location;
 
   const updateScrollButtons = () => {
     const el = scrollRef.current;
@@ -55,7 +58,7 @@ function MediaRow({ title, items, mediaType }) {
             const displayTitle = item.title ?? item.name;
             return (
               <li key={item.id}>
-                <Link to={`/${type}/${item.id}`}>
+                <Link to={`/${type}/${item.id}`} state={{ backgroundLocation }}>
                   <img
                     className="similar-movies-img"
                     src={item.poster_path
