@@ -1,4 +1,4 @@
-import {Client, Databases, Query, ID} from 'appwrite';
+import { Client, Databases, Account, Query, ID } from 'appwrite';
 
 const PROJECT_ID = import.meta.env.VITE_APPWRITE_PROJECT_ID;
 const DATABASE_ID = import.meta.env.VITE_APPWRITE_DATABASE_ID;
@@ -7,27 +7,31 @@ const ENDPOINT = import.meta.env.VITE_APPWRITE_ENDPOINT
 
 const client = new Client()
   .setEndpoint(ENDPOINT)
-  .setProject(PROJECT_ID)
+  .setProject(PROJECT_ID);
 
-const database = new Databases(client);
+export const account = new Account(client);
+export const databases = new Databases(client);
+export { ID };
 
-export const updateSearchCount = async (searchTerm, movie) => {
+export const updateSearchCount = async (searchTerm, movie, mediaType) => {
   console.log(`updateSearchCount:`, searchTerm, movie);
   try {
-    const result = await database.listDocuments(DATABASE_ID, COLLECTION_ID, [
+    const result = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [
         Query.equal('searchTerm', searchTerm),
     ])
     if(result.documents.length > 0) {
       const doc = result.documents[0];
-      await database.updateDocument(DATABASE_ID, COLLECTION_ID, doc.$id, {
+      await databases.updateDocument(DATABASE_ID, COLLECTION_ID, doc.$id, {
         count: doc.count + 1,
+        media_type: mediaType ?? movie.media_type ?? "movie",
       })
     } else {
-      await database.createDocument(DATABASE_ID, COLLECTION_ID, ID.unique(), {
+      await databases.createDocument(DATABASE_ID, COLLECTION_ID, ID.unique(), {
         searchTerm,
         movie_id: movie.id,
         poster_url: `https://image.tmdb.org/t/p/w500/${movie.poster_path}`,
         count: 1,
+        media_type: mediaType ?? movie.media_type ?? "movie",
       })
     }
   } catch (error) {
@@ -37,7 +41,7 @@ export const updateSearchCount = async (searchTerm, movie) => {
 
 export const getTrendingMovies = async () => {
   try {
-    const result = await database.listDocuments(DATABASE_ID, COLLECTION_ID, [
+    const result = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [
         Query.limit(10),
         Query.orderDesc("count")
     ])

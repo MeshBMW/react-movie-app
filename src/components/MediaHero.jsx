@@ -1,5 +1,5 @@
 import { formatRuntime } from "../services/tmdb.js";
-import { useFavoritesContext } from "../utils/FavoritesContext.jsx";
+import { useFavoritesContext } from "../utils/favorites-context.js";
 
 const MediaHero = ({ movie, mediaType, releaseYear, certification, genres,
   trailer, showTrailer, setShowTrailer, directors=[]
@@ -9,7 +9,7 @@ const MediaHero = ({ movie, mediaType, releaseYear, certification, genres,
   const genreNames = genres.map((g) => g.name).join(", ");
 
   const { isFavorite, toggleFavorite } = useFavoritesContext();
-  const favourite = isFavorite(movie.id);
+  const favourite = isFavorite(movie.id, mediaType);
 
   return (
     <div className="movie-hero">
@@ -66,7 +66,6 @@ const MediaHero = ({ movie, mediaType, releaseYear, certification, genres,
             <button
               onClick={() => toggleFavorite(movie, mediaType)}
               className="watchlist-btn-hero"
-              disabled={true}
               aria-label={favourite ? "Remove from Watchlist" : "Add to Watchlist"}
             >
               🔖 {favourite ? "In Watchlist" : "Add to Watchlist"}

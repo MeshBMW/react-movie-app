@@ -27,11 +27,7 @@ function HomePage() {
     setErrorMessage('');
     try {
       const [
-        trendingData,
-        tvData,
-        horrorMoviesData,
-        newMoviesData,
-        topRatedData
+        trendingData, tvData, horrorMoviesData, newMoviesData, topRatedData
       ] = await Promise.all([
         getTrendingAll(),
         discoverMedia('tv'),
@@ -52,27 +48,6 @@ function HomePage() {
     }
   }
 
-  const runSearch = async (query) => {
-    setIsSearching(true);
-    setErrorMessage('');
-    try {
-      const data = await searchMulti(query);
-      const results = (data.results || []).filter((item) => item.media_type !== 'person');
-
-      if (results.length === 0) {
-        setErrorMessage(`Not found: '${query}'`);
-      }
-      setSearchResultsList(results);
-
-      if (results.length > 0) await updateSearchCount(query, results[0], results[0].media_type);
-    } catch (error) {
-      console.log('-[HomePage]-Error searching:', error);
-      setErrorMessage('Failed to search. Please try again later.');
-    } finally {
-      setIsSearching(false);
-    }
-  }
-
   useDebounce(() => { setDebouncedSearch(searchTerm) }, 600, [searchTerm]);
 
   useEffect(() => {
@@ -85,17 +60,43 @@ function HomePage() {
       }
     }
     loadTrendingSearches();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadHome();
   }, []);
 
   useEffect(() => {
     const query = debouncedSearch.trim();
-    if (!query) {
-      setSearchResultsList([]);
+    if (!query) return;
+
+    let cancelled = false;
+
+    const runSearchForQuery = async () => {
+      setIsSearching(true);
       setErrorMessage('');
-      return;
-    }
-    runSearch(query);
+      try {
+        const data = await searchMulti(query);
+        if (cancelled) return;
+
+        const results = (data.results || []).filter((item) => item.media_type !== 'person');
+        if (results.length === 0) {
+          setErrorMessage(`Not found: '${query}'`);
+        }
+        setSearchResultsList(results);
+
+        if (results.length > 0) {
+          void updateSearchCount(query, results[0], results[0].media_type);
+        }
+      } catch (error) {
+        if (cancelled) return;
+        console.log('-[HomePage]-Error searching:', error);
+        setErrorMessage('Failed to search. Please try again later.');
+      } finally {
+        if (!cancelled) setIsSearching(false);
+      }
+    };
+
+    runSearchForQuery();
+    return () => { cancelled = true; };
   }, [debouncedSearch]);
 
   const isSearchMode = debouncedSearch.trim().length > 0;

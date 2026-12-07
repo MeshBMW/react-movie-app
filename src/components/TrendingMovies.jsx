@@ -10,8 +10,8 @@ const TrendingMovies = ({ trendingMovies }) => {
             {trendingMovies.map((movie, i) => (
               <li key={movie.$id}>
                 <p>{i+1}</p>
-                <Link to={`/movie/${movie.movie_id}`}>
-                  <img src={movie.poster_url} alt={movie.title}/>
+                <Link to={`/${movie.media_type || "movie"}/${movie.movie_id}`}>
+                  <img src={movie.poster_url} alt={movie.searchTerm || "Trending movie"} />
                 </Link>
               </li>
             ))}

@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 
 export function Search({ searchTerm, setSearchTerm, isSearchMode, isSearching, errorMessage, searchResultsList }) {
-  const closeSearch = () => setSearchTerm('');
+  const closeSearch = useCallback(() => setSearchTerm(''), [setSearchTerm]);
+
   useEffect(() => {
     if (!isSearchMode) return;
     const handleKey = (e) => {
@@ -10,7 +11,7 @@ export function Search({ searchTerm, setSearchTerm, isSearchMode, isSearching, e
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [isSearchMode]);
+  }, [closeSearch, isSearchMode]);
 
   return (
     <>

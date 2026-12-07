@@ -16,13 +16,19 @@ export function useFavorites() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
   }, [favorites]);
 
-  const isFavorite = (movieId) => favorites.some((m) => m.id === movieId);
+  const getMediaType = (media) => media.media_type ?? (media.title ? "movie" : "tv");
 
-  const toggleFavorite = (movie) => {
+  const isFavorite = (movieId, mediaType) =>
+      favorites.some((item) => item.id === movieId && getMediaType(item) === mediaType);
+
+  const toggleFavorite = (media, mediaType) => {
+    const type = mediaType ?? getMediaType(media);
+    const favourite = {...media, media_type: type};
+
     setFavorites((prev) =>
-      isFavorite(movie.id)
-        ? prev.filter((m) => m.id !== movie.id)
-        : [...prev, movie]
+      prev.some((item) => item.id === media.id  && getMediaType(item) === type)
+        ? prev.filter((item) => item.id !== media.id  && getMediaType(item) === type)
+        : [...prev, favourite]
     );
   };
 

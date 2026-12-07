@@ -1,8 +1,6 @@
 // context/FavoritesContext.jsx
-import { createContext, useContext } from "react";
 import { useFavorites } from "../hooks/useFavorites";
-
-const FavoritesContext = createContext(null);
+import { FavoritesContext } from "./favorites-context.js";
 
 export function FavoritesProvider({ children }) {
   const favorites = useFavorites();
@@ -11,8 +9,4 @@ export function FavoritesProvider({ children }) {
       {children}
     </FavoritesContext.Provider>
   );
-}
-
-export function useFavoritesContext() {
-  return useContext(FavoritesContext);
 }

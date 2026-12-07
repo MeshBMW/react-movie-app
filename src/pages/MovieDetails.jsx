@@ -20,6 +20,7 @@ function MovieDetails({ mediaType: mediaTypeProp, mediaId: mediaIdProp }) {
     : null;
 
   useEffect(() => {
+    let cancelled = false;
     if (!mediaId) return;
 
     const fetchMovie = async () => {
@@ -28,16 +29,19 @@ function MovieDetails({ mediaType: mediaTypeProp, mediaId: mediaIdProp }) {
       setShowTrailer(false);
       try {
         const movieData = await getMediaById(mediaType, mediaId);
-        setMovie(movieData);
+        if (!cancelled) { setMovie(movieData) }
       } catch (error) {
-        console.log(`-[MovieDetails]-Error fetching ${mediaType} details: ${error}`);
-        setErrorMessage("Failed to load details. Please try again later.");
+        if (!cancelled) {
+          console.log(`-[MovieDetails]-Error fetching ${mediaType} details: ${error}`);
+          setErrorMessage("Failed to load details. Please try again later.");
+        }
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
 
     fetchMovie();
+    return () => { cancelled = true;};
   }, [mediaType, mediaId])
 
   if (isLoading) {
