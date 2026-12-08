@@ -59,7 +59,7 @@ function Navbar() {
                 </NavLink>
 
                 <div className="flex flex-wrap items-center justify-end gap-1">
-                    <NavLink to="/explore/trending" className={linkClass}>
+                    <NavLink to="/explore/movie" className={linkClass}>
                         Explore
                     </NavLink>
 
