@@ -1,9 +1,11 @@
 import { Link, useLocation } from "react-router-dom";
 import { useCallback, useEffect } from "react";
+import { useLanguage } from "../context/language-context.js";
 
 export function Search({ searchTerm, setSearchTerm, isSearchMode, isSearching, errorMessage, searchResultsList }) {
   const closeSearch = useCallback(() => setSearchTerm(''), [setSearchTerm]);
   const location = useLocation();
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (!isSearchMode) return;
@@ -24,8 +26,8 @@ export function Search({ searchTerm, setSearchTerm, isSearchMode, isSearching, e
           <input
             className="text-white outline-none"
             type="text"
-            placeholder="Search movies, shows, and more"
-            aria-label="Search movies and TV shows"
+            placeholder={t("search.placeholder")}
+            aria-label={t("search.label")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -33,7 +35,7 @@ export function Search({ searchTerm, setSearchTerm, isSearchMode, isSearching, e
             <button
               type="button"
               onClick={closeSearch}
-              aria-label="Clear search"
+              aria-label={t("search.clear")}
               className="absolute right-2 grid size-8 place-items-center rounded-full text-lg text-light-200 transition hover:bg-white/10 hover:text-white"
             >
               ×
@@ -46,14 +48,14 @@ export function Search({ searchTerm, setSearchTerm, isSearchMode, isSearching, e
             {isSearching ? (
               <p className="search-dropdown-msg flex items-center gap-2">
                 <span className="size-4 animate-spin rounded-full border-2 border-white/20 border-t-amber-300" />
-                Searching titles…
+                {t("search.searching")}
               </p>
             ) : errorMessage ? (
               <p className="search-dropdown-msg">{errorMessage}</p>
             ) : (
               <>
                 <p className="flex items-center justify-between border-b border-white/10 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-light-200">
-                  <span>Search results</span>
+                  <span>{t("search.results")}</span>
                   <span className="rounded-full bg-white/5 px-2 py-1 text-[10px]">
                     {searchResultsList.length}
                   </span>
@@ -81,7 +83,7 @@ export function Search({ searchTerm, setSearchTerm, isSearchMode, isSearching, e
                           <div className="min-w-0">
                             <p className="search-item-title">{displayTitle}</p>
                             <p className="search-item-meta">
-                              <span>{type === "tv" ? "Series" : "Film"}</span>
+                              <span>{type === "tv" ? t("detail.series") : t("home.film")}</span>
                               {dateStr && <span> · {dateStr.slice(0, 4)}</span>}
                               {item.vote_average > 0 && (
                                 <span className="text-amber-300"> · ★ {item.vote_average.toFixed(1)}</span>

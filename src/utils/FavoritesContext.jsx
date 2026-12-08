@@ -4,18 +4,18 @@ import { useFavorites } from "../hooks/useFavorites";
 import { FavoritesContext } from "./favorites-context.js";
 
 export function FavoritesProvider({ children }) {
-  const { user } = useAuth();
+  const { user, emailVerified } = useAuth();
   const userId = user?.$id;
 
   return (
-    <FavoritesForUser key={userId ?? "guest"} userId={userId}>
+    <FavoritesForUser key={userId ?? "guest"} userId={userId} emailVerified={emailVerified}>
       {children}
     </FavoritesForUser>
   );
 }
 
-function FavoritesForUser({ children, userId }) {
-  const favorites = useFavorites(userId);
+function FavoritesForUser({ children, userId, emailVerified }) {
+  const favorites = useFavorites(userId, emailVerified);
 
   return (
     <FavoritesContext.Provider value={favorites}>

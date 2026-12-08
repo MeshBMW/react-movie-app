@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import { discoverMedia, getGenres, getTrendingAll, TITLES } from "../services/tmdb.js";
+import { discoverMedia, getGenres, getTrendingAll } from "../services/tmdb.js";
 import ExploreMediaDetails from "../components/ExploreMediaDetails.jsx";
+import { useLanguage } from "../context/language-context.js";
 
 function ExploreView({ type }) {
+  const { locale, t } = useLanguage();
   const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -28,9 +30,9 @@ function ExploreView({ type }) {
   useEffect(() => {
     if (!showFilters) return;
     let cancelled = false;
-    getGenres(type).then((list) => { if (!cancelled) setGenres(list); }).catch(() => {});
+    getGenres(type, locale).then((list) => { if (!cancelled) setGenres(list); }).catch(() => {});
     return () => { cancelled = true; };
-  }, [type, showFilters]);
+  }, [type, showFilters, locale]);
 
   // Load page 1 whenever the genre or year filter changes
   useEffect(() => {
@@ -44,8 +46,8 @@ function ExploreView({ type }) {
       setErrorMessage("");
       try {
         const data = type === "trending"
-          ? await getTrendingAll(1)
-          : await discoverMedia(type, { page: 1, genreId, year,});
+          ? await getTrendingAll(1, locale)
+          : await discoverMedia(type, { page: 1, genreId, year, locale });
         if (cancelled) return;
         const results = (data.results || []).filter((item) => item.media_type !== "person");
         setItems(results);
@@ -53,7 +55,7 @@ function ExploreView({ type }) {
       } catch (error) {
         if (cancelled) return;
         console.log("-[ExplorePage]-Error loading first page:", error);
-        setErrorMessage("Failed to load. Please try again later.");
+        setErrorMessage(t("common.error"));
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -61,7 +63,7 @@ function ExploreView({ type }) {
 
     loadFirstPage();
     return () => { cancelled = true; };
-  }, [type, genreId, year]);
+  }, [type, genreId, year, locale, t]);
 
   useEffect(() => {
     const node = sentinelRef.current;
@@ -89,8 +91,8 @@ function ExploreView({ type }) {
       setIsLoading(true);
       try {
         const data = type === "trending"
-          ? await getTrendingAll(page)
-          : await discoverMedia(type, { page, genreId, year });
+          ? await getTrendingAll(page, locale)
+          : await discoverMedia(type, { page, genreId, year, locale });
         if (cancelled) return;
         const results = (data.results || []).filter((item) => item.media_type !== "person");
         setItems((prev) => [...prev, ...results]);
@@ -98,7 +100,7 @@ function ExploreView({ type }) {
       } catch (error) {
         if (cancelled) return;
         console.log("-[ExplorePage]-Error loading next page:", error);
-        setErrorMessage("Failed to load more. Please try again later.");
+        setErrorMessage(t("common.error"));
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -106,9 +108,9 @@ function ExploreView({ type }) {
 
     loadNextPage();
     return () => { cancelled = true; };
-  }, [page, type, genreId, year]);
+  }, [page, type, genreId, year, locale, t]);
 
-  const title = TITLES[type] || "Explore";
+  const title = type === "movie" ? t("home.topRated") : type === "tv" ? t("home.popularTv") : t("home.trending");
   const hasMore = page < totalPages;
 
   return (
@@ -133,7 +135,8 @@ function ExploreView({ type }) {
 
 function ExplorePage() {
   const { type } = useParams(); // 'trending' | 'movie' | 'tv'
+  const { locale } = useLanguage();
   // key={type} forces a full remount (fresh state, fresh filters) when switching category
-  return <ExploreView key={type} type={type} />;
+  return <ExploreView key={`${type}-${locale}`} type={type} />;
 }
 export default ExplorePage;

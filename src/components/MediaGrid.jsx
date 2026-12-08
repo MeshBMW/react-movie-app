@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import MediaCard from "./MediaCard.jsx";
 import MovieCardSkeleton from "../utils/MovieCardSkeleton.jsx";
+import { useLanguage } from "../context/language-context.js";
 
 function MediaGrid({ title, items, mediaType, exploreType, isLoading, errorMessage, cardLayout="poster" }) {
+  const { t } = useLanguage();
   const scrollRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -53,7 +55,7 @@ function MediaGrid({ title, items, mediaType, exploreType, isLoading, errorMessa
               type="button"
               className="scroll-arrow scroll-arrow-left"
               onClick={() => scrollByPage(-1)}
-              aria-label="Scroll left"
+              aria-label={t("common.scrollLeft")}
             >
               ‹
             </button>
@@ -75,7 +77,7 @@ function MediaGrid({ title, items, mediaType, exploreType, isLoading, errorMessa
               type="button"
               className="scroll-arrow scroll-arrow-right"
               onClick={() => scrollByPage(1)}
-              aria-label="Scroll right"
+              aria-label={t("common.scrollRight")}
             >
               ›
             </button>

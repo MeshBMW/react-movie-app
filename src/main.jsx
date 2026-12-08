@@ -5,13 +5,16 @@ import 'tailwindcss'
 import {BrowserRouter} from "react-router-dom";
 import {FavoritesProvider} from "./utils/FavoritesContext.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
+import { LanguageProvider } from "./context/LanguageContext.jsx";
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <AuthProvider>
-      <FavoritesProvider>
-        <App />
-      </FavoritesProvider>
+      <LanguageProvider>
+        <FavoritesProvider>
+          <App />
+        </FavoritesProvider>
+      </LanguageProvider>
     </AuthProvider>
   </BrowserRouter>
 )

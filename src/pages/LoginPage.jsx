@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth.js";
+import { useLanguage } from "../context/language-context.js";
 
 function LoginPage() {
     const { login } = useAuth();
+    const { t } = useLanguage();
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -20,8 +22,8 @@ function LoginPage() {
         try {
             await login(email, password);
             navigate(location.state?.from?.pathname || "/", { replace: true });
-        } catch (error) {
-            setErrorMessage(error.message || "Unable to sign in. Please try again.");
+        } catch {
+            setErrorMessage(t("auth.signInError"));
         } finally {
             setIsSubmitting(false);
         }
@@ -31,14 +33,14 @@ function LoginPage() {
         <main className="min-h-screen bg-primary px-4 py-12 text-white">
             <section className="mx-auto max-w-md rounded-2xl border border-white/10 bg-white/5 p-6 sm:p-8">
                 <h1 className="!mx-0 !max-w-none !text-left text-3xl font-bold">
-                    Welcome back
+                    {t("auth.welcome")}
                 </h1>
-                <p className="mt-2 text-light-200">Sign in to your account.</p>
+                <p className="mt-2 text-light-200">{t("auth.signInDescription")}</p>
 
                 <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                     <div>
                         <label htmlFor="email" className="mb-1 block text-sm text-light-200">
-                            Email
+                            {t("auth.email")}
                         </label>
                         <input
                             id="email"
@@ -53,7 +55,7 @@ function LoginPage() {
 
                     <div>
                         <label htmlFor="password" className="mb-1 block text-sm text-light-200">
-                            Password
+                            {t("auth.password")}
                         </label>
                         <input
                             id="password"
@@ -77,14 +79,14 @@ function LoginPage() {
                         disabled={isSubmitting}
                         className="w-full rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white transition-colors hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        {isSubmitting ? "Signing in…" : "Sign in"}
+                        {isSubmitting ? t("auth.signingIn") : t("nav.signIn")}
                     </button>
                 </form>
 
                 <p className="mt-5 text-sm text-light-200">
-                    Don’t have an account?{" "}
+                    {t("auth.noAccount")}{" "}
                     <Link to="/register" className="text-violet-300 hover:text-white">
-                        Create one
+                        {t("auth.createOne")}
                     </Link>
                 </p>
             </section>

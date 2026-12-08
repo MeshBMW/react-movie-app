@@ -2,9 +2,11 @@ import { Link } from "react-router-dom";
 import {useState} from "react";
 import MediaCard from "../components/MediaCard.jsx";
 import { useFavoritesContext } from "../utils/favorites-context.js";
+import { useLanguage } from "../context/language-context.js";
 
 function WatchlistPage() {
     const { favorites, isLoading, error } = useFavoritesContext();
+    const { t } = useLanguage();
 
     const [filter, setFilter] = useState("all");
 
@@ -20,19 +22,19 @@ function WatchlistPage() {
             <div className="mx-auto max-w-7xl">
             <header className="mb-8">
                 <Link to="/" className="text-light-200 hover:text-white">
-                    ← Home
+                    ← {t("nav.home")}
                 </Link>
                 <h1 className="mx-0! max-w-none! text-left! mt-4 text-3xl font-bold sm:text-4xl">
-                    My Watchlist
+                    {t("watchlist.title")}
                 </h1>
                 <p className="mt-2 text-light-200">
-                    {favorites.length} {favorites.length === 1 ? "title" : "titles"} saved
+                    {favorites.length} {favorites.length === 1 ? t("common.title") : t("common.titles")} {t("watchlist.saved")}
                 </p>
                     <div className="mb-6 flex gap-2">
                         {[
-                            ["all", "All"],
-                            ["movie", "Movies"],
-                            ["tv", "TV Shows"],
+                            ["all", t("watchlist.all")],
+                            ["movie", t("watchlist.movies")],
+                            ["tv", t("watchlist.tv")],
                         ].map(([value, label]) => (
                             <button
                                 key={value}
@@ -53,21 +55,21 @@ function WatchlistPage() {
 
             {error ? (
                 <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-red-100">
-                    {error}
+                    {t("common.error")}
                 </p>
             ) : isLoading ? (
-                <p className="text-light-200" role="status">Loading your watchlist…</p>
+                <p className="text-light-200" role="status">{t("watchlist.loading")}</p>
             ) : favorites.length === 0 ? (
                 <section className="rounded-xl border border-white/10 bg-white/5 p-8 text-center">
-                    <h2>Your watchlist is empty</h2>
+                    <h2>{t("watchlist.empty")}</h2>
                     <p className="mt-2 text-light-200">
-                        Save a movie or show and it will appear here.
+                        {t("watchlist.emptyHelp")}
                     </p>
                     <Link
                         to="/"
                         className="mt-5 inline-block rounded-lg bg-blue-950 px-4 py-2 text-white hover:bg-blue-900"
                     >
-                        Browse titles
+                        {t("watchlist.browse")}
                     </Link>
                 </section>
             ) : (

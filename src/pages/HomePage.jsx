@@ -4,12 +4,15 @@ import { getTrendingMovies, updateSearchCount } from "../services/appwrite.js";
 import { Analytics } from "@vercel/analytics/react"
 import Wrapper from "../components/Wrapper.jsx";
 import { discoverMedia, getTopRatedMovies, getTrendingAll, searchMulti } from '../services/tmdb.js'
+import { useLanguage } from "../context/language-context.js";
 
 function HomePage() {
+  const { locale, t } = useLanguage();
   const [searchTerm, setSearchTerm] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('');
 
-  const [isLoading, setIsLoading] = useState(false)
+  const [loadedLocale, setLoadedLocale] = useState(null)
+  const isLoading = loadedLocale !== locale
   const [errorMessage, setErrorMessage] = useState('')
 
   const [trendingAll, setTrendingAll] = useState([]);
@@ -21,45 +24,45 @@ function HomePage() {
   const [searchResultsList, setSearchResultsList] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
 
-  const loadHome = async () => {
-    setIsLoading(true);
-    setErrorMessage('');
-    try {
-      const [
-        trendingData, tvData, horrorMoviesData, topRatedData
-      ] = await Promise.all([
-        getTrendingAll(),
-        discoverMedia('tv'),
-        discoverMedia('movie', { genreId: '27' }),
-        discoverMedia('movie'),
-        getTopRatedMovies()
-      ]);
+  useDebounce(() => { setDebouncedSearch(searchTerm) }, 600, [searchTerm]);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      getTrendingAll(1, locale),
+      discoverMedia('tv', { locale }),
+      discoverMedia('movie', { genreId: '27', locale }),
+      getTopRatedMovies(1, locale)
+    ]).then(([trendingData, tvData, horrorMoviesData, topRatedData]) => {
+      if (cancelled) return;
       setTrendingAll((trendingData.results || []).filter((item) => item.media_type !== 'person'));
       setPopularTV(tvData.results || []);
       setHorrorMovies(horrorMoviesData.results || []);
       setTopRatedMovies(topRatedData.results || []);
-    } catch (error) {
+      setErrorMessage('');
+    }).catch((error) => {
+      if (cancelled) return;
       console.log('-[HomePage]-Error loading home sections:', error);
-      setErrorMessage('Failed to load. Please try again later.');
-    } finally {
-      setIsLoading(false);
-    }
-  }
+      setErrorMessage(t('common.error'));
+    }).finally(() => {
+      if (!cancelled) setLoadedLocale(locale);
+    });
 
-  useDebounce(() => { setDebouncedSearch(searchTerm) }, 600, [searchTerm]);
+    return () => { cancelled = true; };
+  }, [locale, t]);
 
   useEffect(() => {
+    let cancelled = false;
     const loadTrendingSearches = async () => {
       try {
         const movies = await getTrendingMovies();
-        setTrendingSearches(movies || []);
+        if (!cancelled) setTrendingSearches(movies || []);
       } catch (error) {
         console.log('-[HomePage]-Error fetching trending searches:', error);
       }
     }
     loadTrendingSearches();
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadHome();
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
@@ -72,12 +75,12 @@ function HomePage() {
       setIsSearching(true);
       setErrorMessage('');
       try {
-        const data = await searchMulti(query);
+        const data = await searchMulti(query, 1, locale);
         if (cancelled) return;
 
         const results = (data.results || []).filter((item) => item.media_type !== 'person');
         if (results.length === 0) {
-          setErrorMessage(`Not found: '${query}'`);
+          setErrorMessage(t("search.notFound", { query }));
         }
         setSearchResultsList(results);
 
@@ -87,7 +90,7 @@ function HomePage() {
       } catch (error) {
         if (cancelled) return;
         console.log('-[HomePage]-Error searching:', error);
-        setErrorMessage('Failed to search. Please try again later.');
+        setErrorMessage(t("search.error"));
       } finally {
         if (!cancelled) setIsSearching(false);
       }
@@ -95,7 +98,7 @@ function HomePage() {
 
     runSearchForQuery();
     return () => { cancelled = true; };
-  }, [debouncedSearch]);
+  }, [debouncedSearch, locale, t]);
 
   const isSearchMode = debouncedSearch.trim().length > 0;
 

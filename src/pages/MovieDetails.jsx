@@ -3,6 +3,7 @@ import Spinner from "../components/Spinner.jsx";
 import { useParams, useNavigate } from "react-router-dom";
 import { getMediaById, getTrailer, getCertification, getTVCertification } from "../services/tmdb.js";
 import MediaInfo from "../components/MediaInfo.jsx";
+import { useLanguage } from "../context/language-context.js";
 
 function MovieDetails({ mediaType: mediaTypeProp, mediaId: mediaIdProp, isModal = false}) {
   const params = useParams();
@@ -10,6 +11,7 @@ function MovieDetails({ mediaType: mediaTypeProp, mediaId: mediaIdProp, isModal 
   const mediaId = mediaIdProp ?? params.id;
 
   const navigate = useNavigate();
+  const { locale, t } = useLanguage();
   const closeModal = () => navigate(-1);
 
   const [movie, setMovie] = useState(null);
@@ -29,14 +31,15 @@ function MovieDetails({ mediaType: mediaTypeProp, mediaId: mediaIdProp, isModal 
     const fetchMovie = async () => {
       setIsLoading(true);
       setErrorMessage("");
+      setMovie(null);
       setShowTrailer(false);
       try {
-        const movieData = await getMediaById(mediaType, mediaId);
+        const movieData = await getMediaById(mediaType, mediaId, locale);
         if (!cancelled) { setMovie(movieData) }
       } catch (error) {
         if (!cancelled) {
           console.log(`-[MovieDetails]-Error fetching ${mediaType} details: ${error}`);
-          setErrorMessage("Failed to load details. Please try again later.");
+          setErrorMessage(t("detail.error"));
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -45,7 +48,7 @@ function MovieDetails({ mediaType: mediaTypeProp, mediaId: mediaIdProp, isModal 
 
     fetchMovie();
     return () => { cancelled = true;};
-  }, [mediaType, mediaId])
+  }, [mediaType, mediaId, locale, t])
 
   useEffect(() => {
     if (!isModal) return;
@@ -67,16 +70,16 @@ function MovieDetails({ mediaType: mediaTypeProp, mediaId: mediaIdProp, isModal 
     };
   }, [isModal, navigate]);
 
-  const displayTitle = movie?.title ?? movie?.name ?? "Trailer Finder";
+  const displayTitle = movie?.title ?? movie?.name ?? t("nav.brand");
   const releaseYear = movie?.release_date ?? movie?.first_air_date;
   const genres = movie?.genres || [];
   const actors = movie?.credits?.cast?.slice(0, 9) || [];
   const languages =
-    movie?.spoken_languages?.map((l) => l.english_name).join(" · ") ||
-    movie?.original_language?.toUpperCase() || "N/A";
+    movie?.spoken_languages?.map((l) => locale === "ru-RU" ? (l.name || l.english_name) : l.english_name).join(" · ") ||
+    movie?.original_language?.toUpperCase() || t("common.na");
   const countries = movie?.production_countries?.map((c) => c.name).join(" · ")
-    || movie?.origin_country?.join(" · ") || "N/A";
-  const companies = movie?.production_companies?.map((c) => c.name).join(" · ") || "N/A";
+    || movie?.origin_country?.join(" · ") || t("common.na");
+  const companies = movie?.production_companies?.map((c) => c.name).join(" · ") || t("common.na");
   const similarMovies = movie?.similar?.results?.slice(0, 10) || [];
   const directors = movie?.credits?.crew?.filter((c) => c.job === "Director").map((d) => d.name) || [];
 
@@ -90,7 +93,7 @@ function MovieDetails({ mediaType: mediaTypeProp, mediaId: mediaIdProp, isModal 
       </section>
   ) : !movie ? null : (
       <section className="space-y-6 max-w-340 mx-auto xs:w-full">
-        <title>{displayTitle || "Trailer Finder"}</title>
+        <title>{displayTitle || t("nav.brand")}</title>
         <MediaInfo
             mediaType={mediaType}
             releaseYear={releaseYear}
@@ -106,6 +109,7 @@ function MovieDetails({ mediaType: mediaTypeProp, mediaId: mediaIdProp, isModal 
             showTrailer={showTrailer}
             similarMovies={similarMovies}
             directors={directors}
+            locale={locale}
         />
       </section>
   );
@@ -122,13 +126,13 @@ function MovieDetails({ mediaType: mediaTypeProp, mediaId: mediaIdProp, isModal 
         <div className="relative max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-white/20 bg-primary"
              role="dialog"
              aria-modal="true"
-             aria-label="Media details"
+             aria-label={t("detail.details")}
         >
           <button
               type="button"
               className="absolute right-3 top-3 z-20 grid size-10 place-items-center rounded-full bg-primary/80 text-2xl text-white hover:bg-primary"
               onClick={closeModal}
-              aria-label="Close details"
+              aria-label={t("detail.close")}
           >
             ×
           </button>

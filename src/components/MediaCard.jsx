@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useState } from "react";
 import useRipple from "../hooks/useRipple.js";
 import { useFavoritesContext } from "../utils/favorites-context.js";
+import { useLanguage } from "../context/language-context.js";
 
 const MediaCard = ({ media, mediaType, layout = "poster" }) => {
   const { poster_path, backdrop_path, id } = media;
@@ -12,8 +13,9 @@ const MediaCard = ({ media, mediaType, layout = "poster" }) => {
   const dateStr = media.release_date ?? media.first_air_date;
 
   const location = useLocation();
+  const { t } = useLanguage();
 
-  const { isFavorite, toggleFavorite, isLoading } = useFavoritesContext();
+  const { isFavorite, toggleFavorite, isLoading, canManageWatchlist } = useFavoritesContext();
   const favourite = isFavorite(id, type);
   const handleClick = useRipple();
   const [favoriteError, setFavoriteError] = useState("");
@@ -24,7 +26,7 @@ const MediaCard = ({ media, mediaType, layout = "poster" }) => {
       await toggleFavorite(media, type);
     } catch (error) {
       console.error("-[MediaCard]-Error updating watchlist:", error);
-      setFavoriteError("Could not update your watchlist.");
+      setFavoriteError(t("favorite.error"));
     }
   };
 
@@ -45,8 +47,8 @@ const MediaCard = ({ media, mediaType, layout = "poster" }) => {
             <h3>{displayTitle}</h3>
             <div className="content">
               <p className="year">
-                {dateStr ? dateStr.split("-")[0] : "N/A"}
-                <span>{type === "tv" ? "Series" : "Film"}</span>
+                {dateStr ? dateStr.split("-")[0] : t("common.na")}
+                <span>{type === "tv" ? t("detail.series") : t("home.film")}</span>
               </p>
           </div>
         </div>
@@ -58,10 +60,11 @@ const MediaCard = ({ media, mediaType, layout = "poster" }) => {
         )}
         <button
             type="button"
-            disabled={isLoading}
+            disabled={isLoading || !canManageWatchlist}
+            title={!canManageWatchlist ? t("verification.requiredForWatchlist") : undefined}
             className="absolute right-1.5 top-1.5 z-10 grid size-7 place-items-center rounded-full border border-white/15 bg-black/70 text-base text-white shadow backdrop-blur transition hover:scale-105 hover:bg-black/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 sm:right-2 sm:top-2 sm:size-9 sm:text-xl"
             onClick={handleFavoriteToggle}
-            aria-label={favourite ? "Remove from favorites" : "Add to favorites"}
+            aria-label={favourite ? t("favorite.remove") : t("favorite.add")}
             aria-pressed={favourite}
         >{favourite ? "♥" : "♡"}</button>
         {favoriteError && (

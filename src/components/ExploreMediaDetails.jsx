@@ -2,15 +2,17 @@ import { Link } from "react-router-dom";
 import ExploreFilters from "./ExploreFilters.jsx";
 import MediaCard from "./MediaCard.jsx";
 import MovieCardSkeleton from "../utils/MovieCardSkeleton.jsx";
+import { useLanguage } from "../context/language-context.js";
 
 const ExploreMediaDetails = ({
     title, showFilters, errorMessage, isLoading, items, hasMore, sentinelRef, type,
     genreId, genres, yearOptions, year, setGenreId, setYear
   }) => {
+    const { t } = useLanguage();
     const categories = [
-        { value: "trending", label: "For you" },
-        { value: "movie", label: "Movies" },
-        { value: "tv", label: "Series" },
+        { value: "trending", label: t("explore.forYou") },
+        { value: "movie", label: t("nav.movies") },
+        { value: "tv", label: t("nav.series") },
     ];
 
     return (
@@ -18,18 +20,18 @@ const ExploreMediaDetails = ({
             <div className="explore-header">
                 <div>
                     <p className="mb-2 text-xs font-bold uppercase tracking-[0.22em] text-amber-200">
-                        Discover
+                        {t("explore.discover")}
                     </p>
                     <h1 className="!mx-0 !max-w-none !text-left !text-3xl sm:!text-4xl">
                         {title}
                     </h1>
                     <p className="mt-2 max-w-2xl text-sm text-light-200">
-                        Find your next favorite across films and series.
+                        {t("explore.description")}
                     </p>
                 </div>
             </div>
 
-            <nav aria-label="Browse categories" className="mb-6 flex gap-2 overflow-x-auto pb-1">
+            <nav aria-label={t("explore.categories")} className="mb-6 flex gap-2 overflow-x-auto pb-1">
                 {categories.map((category) => (
                     <Link
                         key={category.value}
@@ -54,23 +56,24 @@ const ExploreMediaDetails = ({
                     year={year}
                     setGenreId={setGenreId}
                     setYear={setYear}
+                    t={t}
                 />
             )}
 
             <div className="mb-4 flex min-h-6 items-center justify-between gap-3">
                 <p className="text-xs text-light-200" aria-live="polite">
                     {isLoading && items.length === 0
-                        ? "Loading titles…"
-                        : `${items.length} ${items.length === 1 ? "title" : "titles"} loaded`}
+                        ? t("explore.loading")
+                        : `${items.length} ${items.length === 1 ? t("common.title") : t("common.titles")} ${t("common.loaded")}`}
                 </p>
                 {errorMessage && <p role="alert" className="text-sm text-red-400">{errorMessage}</p>}
             </div>
 
             {!isLoading && items.length === 0 && !errorMessage ? (
                 <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-12 text-center">
-                    <p className="text-lg font-semibold text-white">Nothing to show yet</p>
+                    <p className="text-lg font-semibold text-white">{t("common.empty")}</p>
                     <p className="mt-2 text-sm text-light-200">
-                        Try a different genre or year, or clear your filters.
+                        {t("common.tryFilters")}
                     </p>
                 </div>
             ) : (
@@ -87,7 +90,7 @@ const ExploreMediaDetails = ({
             )}
 
             {!hasMore && items.length > 0 && (
-                <p className="explore-end">You’re all caught up.</p>
+                <p className="explore-end">{t("common.caughtUp")}</p>
             )}
 
             <div ref={sentinelRef} className="explore-sentinel" />

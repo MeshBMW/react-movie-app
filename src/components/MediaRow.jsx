@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useLanguage } from "../context/language-context.js";
 
 function MediaRow({ title, items, mediaType }) {
   const scrollRef = useRef(null);
@@ -8,6 +9,7 @@ function MediaRow({ title, items, mediaType }) {
 
   const location = useLocation();
   const backgroundLocation = location.state?.backgroundLocation ?? location;
+  const { t } = useLanguage();
 
   const updateScrollButtons = () => {
     const el = scrollRef.current;
@@ -46,7 +48,7 @@ function MediaRow({ title, items, mediaType }) {
             type="button"
             className="scroll-arrow scroll-arrow-left"
             onClick={() => scrollByPage(-1)}
-            aria-label="Scroll left"
+            aria-label={t("common.scrollLeft")}
           >
             ‹
           </button>
@@ -69,7 +71,7 @@ function MediaRow({ title, items, mediaType }) {
                   />
                   <p className="movie-title">{displayTitle}</p>
                   <p className="movie-review">
-                    ⭐ {item.vote_average ? item.vote_average.toFixed(1) : "N/A"}
+                    ⭐ {item.vote_average ? item.vote_average.toFixed(1) : t("common.na")}
                   </p>
                 </Link>
               </li>
@@ -82,7 +84,7 @@ function MediaRow({ title, items, mediaType }) {
             type="button"
             className="scroll-arrow scroll-arrow-right"
             onClick={() => scrollByPage(1)}
-            aria-label="Scroll right"
+            aria-label={t("common.scrollRight")}
           >
             ›
           </button>

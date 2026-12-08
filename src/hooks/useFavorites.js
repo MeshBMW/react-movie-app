@@ -28,7 +28,7 @@ function getMediaKey(media, mediaType = getMediaType(media)) {
   return `${mediaType}:${media.id}`;
 }
 
-export function useFavorites(userId) {
+export function useFavorites(userId, emailVerified = false) {
   const [favorites, setFavorites] = useState(() =>
     userId ? [] : readLocalFavorites()
   );
@@ -55,16 +55,18 @@ export function useFavorites(userId) {
         );
         const localFavorites = readLocalFavorites();
 
-        for (const media of localFavorites) {
-          const type = getMediaType(media);
-          const key = getMediaKey(media, type);
-          if (existingKeys.has(key)) continue;
-          const row = await createWatchlistRow(userId, media, type);
-          migratedRows.push(row);
-          existingKeys.add(key);
+        if (emailVerified) {
+          for (const media of localFavorites) {
+            const type = getMediaType(media);
+            const key = getMediaKey(media, type);
+            if (existingKeys.has(key)) continue;
+            const row = await createWatchlistRow(userId, media, type);
+            migratedRows.push(row);
+            existingKeys.add(key);
+          }
         }
 
-        if (localFavorites.length > 0) localStorage.removeItem(STORAGE_KEY);
+        if (emailVerified && localFavorites.length > 0) localStorage.removeItem(STORAGE_KEY);
         if (!cancelled) {
           const nextFavorites = [...rows, ...migratedRows].map(watchlistRowToMedia);
           favoritesRef.current = nextFavorites;
@@ -88,7 +90,7 @@ export function useFavorites(userId) {
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, emailVerified]);
 
   const isFavorite = useCallback((mediaId, mediaType) =>
     favorites.some(
@@ -97,6 +99,7 @@ export function useFavorites(userId) {
 
   const toggleFavorite = useCallback(async (media, mediaType) => {
     if (isLoading) return;
+    if (userId && !emailVerified) return;
     const type = mediaType ?? getMediaType(media);
     const key = getMediaKey(media, type);
     if (pendingRef.current.has(key)) return;
@@ -140,7 +143,14 @@ export function useFavorites(userId) {
     } finally {
       pendingRef.current.delete(key);
     }
-  }, [isLoading, userId]);
+  }, [emailVerified, isLoading, userId]);
 
-  return { favorites, isFavorite, toggleFavorite, isLoading, error };
+  return {
+    favorites,
+    isFavorite,
+    toggleFavorite,
+    isLoading,
+    error,
+    canManageWatchlist: !userId || emailVerified,
+  };
 }

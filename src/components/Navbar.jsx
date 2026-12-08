@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth.js";
 import { useFavoritesContext } from "../utils/favorites-context.js";
+import { useLanguage } from "../context/language-context.js";
 
 const linkClass = ({ isActive }) =>
     `rounded-lg px-3 py-2 text-sm transition-colors ${
@@ -13,6 +14,7 @@ const linkClass = ({ isActive }) =>
 function Navbar() {
     const { favorites } = useFavoritesContext();
     const { user, logout } = useAuth();
+    const { language, setLanguage, t } = useLanguage();
     const [authError, setAuthError] = useState("");
 
     const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -23,8 +25,8 @@ function Navbar() {
         try {
             await logout();
             setIsProfileOpen(false);
-        } catch (error) {
-            setAuthError(error.message || "Unable to log out. Please try again.");
+        } catch {
+            setAuthError(t("nav.logoutError"));
         }
     };
 
@@ -51,20 +53,20 @@ function Navbar() {
     return (
         <>
             <header className="sticky top-0 z-30 border-b border-white/10 bg-[#090a10]/85 px-4 py-3 backdrop-blur-xl sm:px-8">
-                <nav aria-label="Main navigation" className="mx-auto flex max-w-7xl items-center justify-between gap-4">
-                    <NavLink to="/" end className="flex shrink-0 items-center gap-2.5 text-sm font-extrabold tracking-wide text-white sm:text-base">
+                <nav aria-label={t("nav.main")} className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-4">
+                    <NavLink to="/" end className="flex min-w-0 shrink items-center gap-2 text-xs font-extrabold tracking-wide text-white sm:gap-2.5 sm:text-base">
                         <span className="grid size-9 place-items-center rounded-xl bg-amber-300 text-base text-[#15120a] shadow-lg shadow-amber-500/10" aria-hidden="true">
                             ▣
                         </span>
-                        TRAILER FINDER
+                        <span className="truncate">{t("nav.brand")}</span>
                     </NavLink>
 
                     <div className="hidden items-center gap-1 md:flex">
-                        <NavLink to="/explore/trending" className={linkClass}>Discover</NavLink>
-                        <NavLink to="/explore/movie" className={linkClass}>Movies</NavLink>
-                        <NavLink to="/explore/tv" className={linkClass}>Series</NavLink>
+                        <NavLink to="/explore/trending" className={linkClass}>{t("nav.discover")}</NavLink>
+                        <NavLink to="/explore/movie" className={linkClass}>{t("nav.movies")}</NavLink>
+                        <NavLink to="/explore/tv" className={linkClass}>{t("nav.series")}</NavLink>
                         <NavLink to="/watchlist" className={linkClass}>
-                            My list
+                            {t("nav.list")}
                             {favorites.length > 0 && (
                                 <span className="ml-2 rounded-full bg-amber-300/15 px-2 py-0.5 text-xs text-amber-200">
                                     {favorites.length}
@@ -73,6 +75,21 @@ function Navbar() {
                         </NavLink>
                     </div>
 
+                    <div className="flex shrink-0 items-center gap-2">
+                    <div role="group" aria-label={t("nav.language")} className="flex rounded-full border border-white/10 bg-white/5 p-0.5">
+                        {["en", "ru"].map((option) => (
+                            <button
+                                key={option}
+                                type="button"
+                                lang={option}
+                                aria-pressed={language === option}
+                                onClick={() => setLanguage(option)}
+                                className={`rounded-full px-2 py-1 text-[10px] font-bold transition-colors sm:px-2.5 sm:text-xs ${language === option ? "bg-amber-300 text-[#15120a]" : "text-light-200 hover:text-white"}`}
+                            >
+                                {option.toUpperCase()}
+                            </button>
+                        ))}
+                    </div>
                     {user ? (
                         <div ref={profileRef} className="relative">
                             <button
@@ -98,27 +115,28 @@ function Navbar() {
                                         onClick={handleLogout}
                                         className="w-full rounded-lg px-3 py-2 text-left text-sm text-white transition hover:bg-white/10"
                                     >
-                                        Sign out
+                                        {t("nav.signOut")}
                                     </button>
                                 </div>
                             )}
                         </div>
                     ) : (
-                        <NavLink to="/login" className="rounded-full bg-white px-4 py-2 text-sm font-bold text-[#11131a] transition hover:bg-amber-200">
-                            Sign in
+                        <NavLink to="/login" className="rounded-full bg-white px-3 py-2 text-xs font-bold text-[#11131a] transition hover:bg-amber-200 sm:px-4 sm:text-sm">
+                            {t("nav.signIn")}
                         </NavLink>
                     )}
+                    </div>
                 </nav>
                 {authError && (
                     <p role="alert" className="mx-auto mt-2 max-w-7xl text-right text-sm text-red-400">{authError}</p>
                 )}
             </header>
 
-            <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-white/10 bg-[#0c0d13]/95 px-3 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 backdrop-blur-xl md:hidden">
+            <nav aria-label={t("nav.mobile")} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-white/10 bg-[#0c0d13]/95 px-3 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 backdrop-blur-xl md:hidden">
                 {[
-                    { to: "/", label: "Home", icon: "⌂", end: true },
-                    { to: "/explore/trending", label: "Discover", icon: "⌕" },
-                    { to: "/watchlist", label: "My list", icon: "♡" },
+                    { to: "/", label: t("nav.home"), icon: "⌂", end: true },
+                    { to: "/explore/trending", label: t("nav.discover"), icon: "⌕" },
+                    { to: "/watchlist", label: t("nav.list"), icon: "♡" },
                 ].map(({ to, label, icon, end }) => (
                     <NavLink
                         key={to}
