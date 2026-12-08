@@ -30,6 +30,7 @@ html {
     font-optical-sizing: auto;
     background: #030014;
     color-scheme: dark;
+    overflow-x: clip;
   }
 
     h1 {
@@ -83,14 +84,14 @@ html {
   }
 
     .wrapper {
-        @apply px-4 py-6 xs:p-3 sm:py-5 sm:px-8 lg:px-16 xl:px-20 max-w-370 xs:w-full mx-auto flex flex-col gap-8 sm:gap-12 relative z-10;
+        @apply w-full min-w-0 px-4 py-6 xs:p-3 sm:py-5 sm:px-8 lg:px-16 xl:px-20 max-w-370 mx-auto flex flex-col gap-8 sm:gap-12 relative z-10;
     }
 
   .trending {
       @apply mt-1 sm:mt-3;
 
     & ul {
-      @apply flex w-full flex-row gap-2 overflow-y-auto mt-3 sm:mt-4 hide-scrollbar;
+      @apply flex w-full flex-row gap-2 overflow-x-auto overflow-y-hidden mt-3 sm:mt-4 hide-scrollbar;
     }
 
     & ul li {
@@ -332,7 +333,7 @@ html {
         }
     }
     .explore-page {
-        @apply px-4 py-6 xs:p-6 sm:py-10 sm:px-8 lg:px-16 xl:px-20 relative z-10 max-w-370 mx-auto xs:w-full;
+        @apply w-full min-w-0 px-4 py-6 xs:p-6 sm:py-10 sm:px-8 lg:px-16 xl:px-20 relative z-10 max-w-370 mx-auto;
 
         & .explore-header {
             @apply flex items-center gap-4 mb-6;

@@ -16,7 +16,7 @@ function Wrapper({
   return (
     <div className="wrapper">
       <header className="relative z-20 isolate overflow-visible rounded-3xl border border-white/10 bg-gradient-to-br from-[#171b27] via-[#11131d] to-[#090a10] px-5 py-8 shadow-2xl shadow-black/20 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
-        <div className="pointer-events-none absolute -right-20 -top-32 -z-10 size-96 rounded-full bg-violet-500/15 blur-3xl" />
+        <div className="pointer-events-none absolute right-0 top-0 -z-10 size-56 rounded-full bg-violet-500/15 blur-3xl sm:-right-20 sm:-top-32 sm:size-96" />
         <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-amber-300">
           Your next great story starts here
         </p>
