@@ -1,5 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Oswald:wght@200..700&display=swap");
 
 @import "tailwindcss";
 
@@ -18,7 +17,7 @@ html {
 
   --color-dark-100: #0f0d23;
 
-  --font-dm-sans: DM Sans, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
 
   --breakpoint-xs: 480px;
 
@@ -27,7 +26,7 @@ html {
 
 @layer base {
   body {
-    font-family: "DM Sans", serif;
+    font-family: var(--font-sans);
     font-optical-sizing: auto;
     background: #030014;
     color-scheme: dark;
@@ -91,26 +90,26 @@ html {
       @apply mt-1 sm:mt-3;
 
     & ul {
-      @apply flex flex-row overflow-y-auto gap-3 -mt-12 w-full hide-scrollbar;
+      @apply flex w-full flex-row gap-2 overflow-y-auto mt-3 sm:mt-4 hide-scrollbar;
     }
 
     & ul li {
-      @apply min-w-[190px] flex flex-row items-center;
+      @apply flex min-w-[112px] flex-row items-center sm:min-w-[160px] md:min-w-[190px];
     }
 
     & ul li p {
-      @apply fancy-text mt-[20px] text-nowrap;
+      @apply text-nowrap;
     }
 
     & ul li img {
-      @apply w-[105px] h-[132px] rounded-lg object-cover -ml-3;
+      @apply -ml-2 h-[82px] w-[58px] rounded-lg object-cover sm:-ml-3 sm:h-[108px] sm:w-[82px] md:h-[132px] md:w-[105px];
     }
   }
 
     .search {
         @apply w-full bg-light-100/5 px-2 py-2 sm:px-4 sm:py-3 rounded-lg mt-5 sm:mt-10 max-w-2xl mx-auto relative z-50;
 
-        & div {
+        & .search-input-wrapper {
             @apply relative flex items-center;
         }
 
@@ -119,29 +118,29 @@ html {
         }
 
         & input {
-            @apply w-full bg-transparent py-2 sm:pr-10 pl-10 text-base text-gray-200 placeholder-light-200 outline-hidden;
+            @apply w-full bg-transparent py-2 pr-12 pl-10 text-base text-gray-200 placeholder-light-200 outline-hidden;
         }
 
         & .search-dropdown {
-            @apply absolute left-0 right-0 top-full mt-3 max-h-[70vh] overflow-y-auto
-            rounded-lg bg-dark-100 border-b-2 border-l-2 border-r-2 border-t-0 border-blue-950 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)];
+            @apply absolute left-0 right-0 top-full z-[60] mt-2 max-h-[60vh] overflow-y-auto overscroll-contain
+            rounded-2xl border border-white/10 bg-dark-100 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)];
 
             & .search-dropdown-msg {
                 @apply px-4 py-6 text-sm text-gray-100;
             }
 
             & ul {
-                @apply divide-y divide-light-100/10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 mt-2 w-full;
+                @apply flex w-full flex-col divide-y divide-white/10 p-2;
             }
             & li {
-                @apply flex items-start;
+                @apply block min-w-0;
             }
             & li a {
-                @apply flex items-center ml-1 px-3 py-2 justify-start transition-colors hover:bg-light-100/5;
+                @apply ml-0 grid min-h-[76px] w-full min-w-0 grid-cols-[3rem_minmax(0,1fr)] items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-white/[0.07];
             }
 
             & li img {
-                @apply static w-12 h-16 rounded-md object-cover shrink-0;
+                @apply static h-16 w-12 shrink-0 rounded-md object-cover;
             }
 
             & .search-item-title {
@@ -154,7 +153,7 @@ html {
     }
 
     .search-overlay {
-        @apply fixed inset-0 bg-black/70 z-40;
+        @apply fixed inset-0 z-40 bg-black/45;
     }
 
     .all-movies {
@@ -248,11 +247,11 @@ html {
         }
 
         & .movie-info-body {
-            @apply md:px-5 md:pb-3 pl-2 py-0 pr-0 space-y-6;
+            @apply space-y-6 px-4 py-6 sm:px-7 sm:py-8;
         }
 
         & .movie-hero {
-            @apply relative w-full h-[58vh] sm:h-[65vh] overflow-hidden bg-primary line-clamp-2;
+            @apply relative w-full h-[min(62vh,44rem)] min-h-[27rem] overflow-hidden bg-primary;
 
             & .movie-hero-actions {
                 @apply flex flex-wrap items-center gap-3 mt-3 mb-2;
@@ -283,10 +282,10 @@ html {
                     linear-gradient(to right, rgba(3,0,20,0.75) 0%, rgba(3,0,20,0.1) 55%);
         }
         & .movie-hero-content {
-            @apply absolute inset-x-0 bottom-0 z-10 px-4 sm:px-6 pb-6 sm:pb-4 max-w-3xl xs:w-full;
+            @apply absolute inset-x-0 bottom-0 z-10 px-4 sm:px-8 pb-6 sm:pb-8 max-w-5xl xs:w-full;
 
             & h1 {
-                @apply text-left mx-0 mt-9 max-w-none text-2xl sm:text-5xl leading-tight text-white;
+                @apply text-left mx-0 mt-1 max-w-none text-2xl sm:text-5xl leading-tight text-white;
             }
         }
         & .movie-hero-meta {
@@ -305,23 +304,7 @@ html {
         }
 
         & .movie-actors {
-            @apply mt-6;
-
-            & p {
-                @apply mb-2 text-sm text-gray-100;
-            }
-            & ul {
-                @apply flex flex-row gap-5 overflow-x-auto text-[0.8rem] hide-scrollbar;
-            }
-            & ul li {
-                @apply w-27.5 shrink-0;
-            }
-            & ul li img {
-                @apply aspect-1/1 w-full rounded-full object-cover;
-            }
-            & ul li p {
-                @apply truncate text-light-200;
-            }
+            @apply min-w-0;
         }
 
         & .movie-row {
@@ -405,6 +388,14 @@ html {
 .movie-card:active {
     transform: translateY(-2px) scale(0.99);
 }
+.trending ul li .trending-rank {
+  color: transparent;
+  font-family: "Oswald", sans-serif;
+  font-size: clamp(3.75rem, 15vw, 11.25rem);
+  font-weight: 500;
+  line-height: 0.85;
+  -webkit-text-stroke: clamp(1.5px, 0.4vw, 5px) rgba(206, 206, 251, 0.5);
+}
 @media (prefers-reduced-motion: reduce) {
   .movie-card { animation: none; }
 }
@@ -416,7 +407,7 @@ html {
 @utility fancy-text {
   -webkit-text-stroke: 5px rgba(206, 206, 251, 0.5);
   font-size: 180px;
-  font-family: "Bebas Neue", sans-serif;
+  font-family: "Oswald", "Bebas Neue", sans-serif;
 }
 @utility flex-center {
     @apply flex items-center;

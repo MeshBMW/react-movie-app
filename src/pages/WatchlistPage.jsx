@@ -4,7 +4,7 @@ import MediaCard from "../components/MediaCard.jsx";
 import { useFavoritesContext } from "../utils/favorites-context.js";
 
 function WatchlistPage() {
-    const { favorites } = useFavoritesContext();
+    const { favorites, isLoading, error } = useFavoritesContext();
 
     const [filter, setFilter] = useState("all");
 
@@ -51,7 +51,13 @@ function WatchlistPage() {
                     </div>
             </header>
 
-            {favorites.length === 0 ? (
+            {error ? (
+                <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-red-100">
+                    {error}
+                </p>
+            ) : isLoading ? (
+                <p className="text-light-200" role="status">Loading your watchlist…</p>
+            ) : favorites.length === 0 ? (
                 <section className="rounded-xl border border-white/10 bg-white/5 p-8 text-center">
                     <h2>Your watchlist is empty</h2>
                     <p className="mt-2 text-light-200">

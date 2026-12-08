@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import { useState } from "react";
 import useRipple from "../hooks/useRipple.js";
 import { useFavoritesContext } from "../utils/favorites-context.js";
 
@@ -12,9 +13,20 @@ const MediaCard = ({ media, mediaType, layout = "poster" }) => {
 
   const location = useLocation();
 
-  const { isFavorite, toggleFavorite } = useFavoritesContext();
+  const { isFavorite, toggleFavorite, isLoading } = useFavoritesContext();
   const favourite = isFavorite(id, type);
   const handleClick = useRipple();
+  const [favoriteError, setFavoriteError] = useState("");
+
+  const handleFavoriteToggle = async () => {
+    setFavoriteError("");
+    try {
+      await toggleFavorite(media, type);
+    } catch (error) {
+      console.error("-[MediaCard]-Error updating watchlist:", error);
+      setFavoriteError("Could not update your watchlist.");
+    }
+  };
 
   const imageSrc = isHorizontal
     ? (backdrop_path ? `https://image.tmdb.org/t/p/w500/${backdrop_path}` : "/images/no-movie.png")
@@ -23,23 +35,40 @@ const MediaCard = ({ media, mediaType, layout = "poster" }) => {
   return (
       <div className={isHorizontal ? "movie-card movie-card-horizontal" : "movie-card"} onClick={handleClick}>
         <Link to={`/${type}/${id}`} state={{backgroundLocation : location}}>
-          <img src={imageSrc} alt={displayTitle} />
+          <img
+            src={imageSrc}
+            alt={displayTitle}
+            className="transition-transform duration-300 hover:scale-[1.03]"
+          />
 
           <div className="mt-3">
             <h3>{displayTitle}</h3>
             <div className="content">
               <p className="year">
                 {dateStr ? dateStr.split("-")[0] : "N/A"}
-                {type === 'tv' && <span>TV</span>}
+                <span>{type === "tv" ? "Series" : "Film"}</span>
               </p>
           </div>
         </div>
     </Link>
+        {media.vote_average > 0 && (
+          <span className="absolute left-2 top-2 z-10 rounded-full border border-white/15 bg-black/70 px-2 py-1 text-[11px] font-bold text-white shadow backdrop-blur">
+            <span className="text-amber-300">★</span> {media.vote_average.toFixed(1)}
+          </span>
+        )}
         <button
-            className="absolute right-2 top-2 z-10 rounded-full bg-black/60 px-2 py-0.5 text-xl text-white"
-            onClick={() => toggleFavorite(media, mediaType)}
+            type="button"
+            disabled={isLoading}
+            className="absolute right-1.5 top-1.5 z-10 grid size-7 place-items-center rounded-full border border-white/15 bg-black/70 text-base text-white shadow backdrop-blur transition hover:scale-105 hover:bg-black/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 sm:right-2 sm:top-2 sm:size-9 sm:text-xl"
+            onClick={handleFavoriteToggle}
             aria-label={favourite ? "Remove from favorites" : "Add to favorites"}
+            aria-pressed={favourite}
         >{favourite ? "♥" : "♡"}</button>
+        {favoriteError && (
+          <span role="alert" className="absolute right-1.5 top-10 z-20 rounded bg-black/90 px-2 py-1 text-xs text-red-200">
+            {favoriteError}
+          </span>
+        )}
       </div>
   );
 };

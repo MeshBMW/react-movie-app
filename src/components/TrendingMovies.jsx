@@ -12,7 +12,7 @@ const TrendingMovies = ({ trendingMovies }) => {
           <ul>
             {trendingMovies.map((movie, i) => (
               <li key={movie.$id}>
-                <p>{i+1}</p>
+                <p className="trending-rank">{i + 1}</p>
                 <Link to={`/${movie.media_type || "movie"}/${movie.movie_id}`}
                    state={{ backgroundLocation }}
                 >

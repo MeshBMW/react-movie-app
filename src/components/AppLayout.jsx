@@ -5,7 +5,9 @@ function AppLayout() {
     return (
         <>
             <Navbar />
-            <Outlet />
+            <div className="pb-20 md:pb-0">
+                <Outlet />
+            </div>
         </>
     );
 }

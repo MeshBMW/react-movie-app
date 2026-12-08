@@ -49,28 +49,29 @@ function Navbar() {
     }, []);
 
     return (
-        <nav
-            aria-label="Main navigation"
-            className="sticky top-0 z-30 border-b border-white/10 bg-primary/90 px-4 py-3 backdrop-blur-md sm:px-8 lg:px-16"
-        >
-            <div className="mx-auto flex max-w-370 flex-wrap items-center justify-between gap-3">
-                <NavLink to="/" end className="text-lg font-bold text-white">
-                    Trailer Finder
-                </NavLink>
-
-                <div className="flex flex-wrap items-center justify-end gap-1">
-                    <NavLink to="/explore/movie" className={linkClass}>
-                        Explore
+        <>
+            <header className="sticky top-0 z-30 border-b border-white/10 bg-[#090a10]/85 px-4 py-3 backdrop-blur-xl sm:px-8">
+                <nav aria-label="Main navigation" className="mx-auto flex max-w-7xl items-center justify-between gap-4">
+                    <NavLink to="/" end className="flex shrink-0 items-center gap-2.5 text-sm font-extrabold tracking-wide text-white sm:text-base">
+                        <span className="grid size-9 place-items-center rounded-xl bg-amber-300 text-base text-[#15120a] shadow-lg shadow-amber-500/10" aria-hidden="true">
+                            ▣
+                        </span>
+                        TRAILER FINDER
                     </NavLink>
 
-                    <NavLink to="/watchlist" className={linkClass}>
-                        Watchlist
-                        {favorites.length > 0 && (
-                            <span className="ml-2 rounded-full bg-blue-950 px-2 py-0.5 text-xs">
-                {favorites.length}
-              </span>
-                        )}
-                    </NavLink>
+                    <div className="hidden items-center gap-1 md:flex">
+                        <NavLink to="/explore/trending" className={linkClass}>Discover</NavLink>
+                        <NavLink to="/explore/movie" className={linkClass}>Movies</NavLink>
+                        <NavLink to="/explore/tv" className={linkClass}>Series</NavLink>
+                        <NavLink to="/watchlist" className={linkClass}>
+                            My list
+                            {favorites.length > 0 && (
+                                <span className="ml-2 rounded-full bg-amber-300/15 px-2 py-0.5 text-xs text-amber-200">
+                                    {favorites.length}
+                                </span>
+                            )}
+                        </NavLink>
+                    </div>
 
                     {user ? (
                         <div ref={profileRef} className="relative">
@@ -79,27 +80,23 @@ function Navbar() {
                                 aria-expanded={isProfileOpen}
                                 aria-haspopup="menu"
                                 onClick={() => setIsProfileOpen((open) => !open)}
-                                className="rounded-full border border-white/15 bg-white/5 px-3 py-2 text-sm text-white hover:bg-white/10"
+                                className="flex max-w-48 items-center gap-2 rounded-full border border-white/10 bg-white/5 py-1.5 pl-1.5 pr-3 text-sm text-white transition hover:bg-white/10"
                             >
-                                {user.name || user.email}
-                                <span className="ml-2" aria-hidden="true">
-        {isProfileOpen ? "▴" : "▾"}
-      </span>
+                                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-violet-400/20 font-bold text-violet-100">
+                                    {(user.name || user.email || "U").slice(0, 1).toUpperCase()}
+                                </span>
+                                <span className="truncate">{user.name || user.email}</span>
+                                <span aria-hidden="true" className="text-light-200">{isProfileOpen ? "▴" : "▾"}</span>
                             </button>
 
                             {isProfileOpen && (
-                                <div
-                                    role="menu"
-                                    className="absolute right-0 top-full z-40 mt-2 min-w-48 rounded-xl border border-white/10 bg-dark-100 p-2 shadow-xl"
-                                >
-                                    <p className="border-b border-white/10 px-3 py-2 text-sm text-light-200">
-                                        {user.email}
-                                    </p>
+                                <div role="menu" className="absolute right-0 top-full z-40 mt-2 min-w-52 rounded-xl border border-white/10 bg-[#151720] p-2 shadow-2xl">
+                                    <p className="truncate border-b border-white/10 px-3 py-2 text-sm text-light-200">{user.email}</p>
                                     <button
                                         type="button"
                                         role="menuitem"
                                         onClick={handleLogout}
-                                        className="w-full rounded-lg px-3 py-2 text-left text-sm text-white hover:bg-white/10"
+                                        className="w-full rounded-lg px-3 py-2 text-left text-sm text-white transition hover:bg-white/10"
                                     >
                                         Sign out
                                     </button>
@@ -107,19 +104,34 @@ function Navbar() {
                             )}
                         </div>
                     ) : (
-                        <NavLink to="/login" className={linkClass}>
+                        <NavLink to="/login" className="rounded-full bg-white px-4 py-2 text-sm font-bold text-[#11131a] transition hover:bg-amber-200">
                             Sign in
                         </NavLink>
                     )}
-                </div>
-            </div>
+                </nav>
+                {authError && (
+                    <p role="alert" className="mx-auto mt-2 max-w-7xl text-right text-sm text-red-400">{authError}</p>
+                )}
+            </header>
 
-            {authError && (
-                <p role="alert" className="mx-auto mt-2 max-w-370 text-right text-sm text-red-400">
-                    {authError}
-                </p>
-            )}
-        </nav>
+            <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-white/10 bg-[#0c0d13]/95 px-3 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 backdrop-blur-xl md:hidden">
+                {[
+                    { to: "/", label: "Home", icon: "⌂", end: true },
+                    { to: "/explore/trending", label: "Discover", icon: "⌕" },
+                    { to: "/watchlist", label: "My list", icon: "♡" },
+                ].map(({ to, label, icon, end }) => (
+                    <NavLink
+                        key={to}
+                        to={to}
+                        end={end}
+                        className={({ isActive }) => `flex flex-col items-center gap-0.5 rounded-xl py-1 text-[11px] transition-colors ${isActive ? "text-amber-200" : "text-light-200 hover:text-white"}`}
+                    >
+                        <span aria-hidden="true" className="text-xl leading-6">{icon}</span>
+                        <span>{label}</span>
+                    </NavLink>
+                ))}
+            </nav>
+        </>
     );
 }
 

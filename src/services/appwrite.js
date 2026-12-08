@@ -1,4 +1,4 @@
-import { Client, Databases, Account, Query, ID } from 'appwrite';
+import { Client, Databases, TablesDB, Account, Query, ID, Permission, Role } from 'appwrite';
 
 const PROJECT_ID = import.meta.env.VITE_APPWRITE_PROJECT_ID;
 const DATABASE_ID = import.meta.env.VITE_APPWRITE_DATABASE_ID;
@@ -11,7 +11,8 @@ const client = new Client()
 
 export const account = new Account(client);
 export const databases = new Databases(client);
-export { ID };
+export const tablesDB = new TablesDB(client);
+export { ID, Permission, Role, Query };
 
 export const updateSearchCount = async (searchTerm, movie, mediaType) => {
   console.log(`updateSearchCount:`, searchTerm, movie);
