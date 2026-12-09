@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useLanguage } from "../context/language-context.js";
 
 const MovieActors = ({ actors }) => {
@@ -14,16 +15,23 @@ const MovieActors = ({ actors }) => {
       <ul className="flex gap-3 overflow-x-auto pb-2">
         {actors.map((actor) => (
           <li key={actor.credit_id ?? actor.id} className="w-28 shrink-0 sm:w-32">
-            <img
-              src={actor?.profile_path
-                  ? `https://image.tmdb.org/t/p/w185/${actor.profile_path}`
-                  : "/images/no-image.jpg"
-              }
-              alt={actor.name}
-              loading="lazy"
-              className="aspect-[3/4] w-full rounded-xl border border-white/10 object-cover"
-            />
-            <p className="mt-2 truncate text-sm font-semibold text-white">{actor.name}</p>
+            <Link
+              to={`/person/${actor.id}`}
+              className="block rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300"
+              aria-label={t("person.viewProfile", { name: actor.name })}
+            >
+              <img
+                src={actor?.profile_path
+                    ? `https://image.tmdb.org/t/p/w185/${actor.profile_path}`
+                    : "/images/no-image.jpg"
+                }
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="aspect-[3/4] w-full rounded-xl border border-white/10 object-cover transition-transform duration-300 hover:scale-[1.02]"
+              />
+              <p className="mt-2 truncate text-sm font-semibold text-white">{actor.name}</p>
+            </Link>
             <p className="truncate text-xs text-light-200">{actor.character || actor.job || t("detail.cast")}</p>
           </li>
         ))}

@@ -69,9 +69,9 @@ export function Search({ searchTerm, setSearchTerm, isSearchMode, isSearching, e
                     return (
                       <li key={`${type}-${item.id}`}>
                         <Link
-                          to={`/${type}/${item.id}`}
+                          to={`/watch/${type}/${item.id}`}
                           onClick={closeSearch}
-                          state={{ backgroundLocation: location }}
+                          state={{ from: location }}
                         >
                           <img
                             src={item.poster_path

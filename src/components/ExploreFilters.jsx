@@ -1,5 +1,6 @@
 const ExploreFilters = ({
-  genreId, genres, yearOptions, year, setGenreId, setYear, t
+  genreId, genres, yearOptions, year, setGenreId, setYear,
+  keywordId, keywordName, clearKeyword, t
 }) => {
   return (
     <div className="explore-filters flex flex-wrap items-end justify-between gap-4">
@@ -35,11 +36,21 @@ const ExploreFilters = ({
         </label>
       </div>
 
-      {(genreId || year) && (
+      {keywordId && keywordName && (
+        <p className="text-sm text-light-200">
+          {t("explore.keyword")}: <span className="font-semibold text-cyan-100">{keywordName}</span>
+        </p>
+      )}
+
+      {(genreId || year || keywordId) && (
         <button
           type="button"
           className="clear-filters-btn h-10"
-          onClick={() => { setGenreId(""); setYear(""); }}
+          onClick={() => {
+            setGenreId("");
+            setYear("");
+            if (keywordId) clearKeyword();
+          }}
         >
           {t("explore.clear")}
         </button>

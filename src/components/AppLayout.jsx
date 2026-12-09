@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
 import Navbar from "./Navbar.jsx";
 import VerificationNotice from "./VerificationNotice.jsx";
+import AppFooter from "./AppFooter.jsx";
 
 function AppLayout() {
     return (
@@ -9,6 +10,7 @@ function AppLayout() {
             <VerificationNotice />
             <div className="pb-20 md:pb-0">
                 <Outlet />
+                <AppFooter />
             </div>
         </>
     );

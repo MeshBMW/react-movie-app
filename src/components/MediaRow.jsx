@@ -8,7 +8,6 @@ function MediaRow({ title, items, mediaType }) {
   const [canScrollRight, setCanScrollRight] = useState(false);
 
   const location = useLocation();
-  const backgroundLocation = location.state?.backgroundLocation ?? location;
   const { t } = useLanguage();
 
   const updateScrollButtons = () => {
@@ -60,7 +59,7 @@ function MediaRow({ title, items, mediaType }) {
             const displayTitle = item.title ?? item.name;
             return (
               <li key={item.id}>
-                <Link to={`/${type}/${item.id}`} state={{ backgroundLocation }}>
+                <Link to={`/watch/${type}/${item.id}`} state={{ from: location }}>
                   <img
                     className="similar-movies-img"
                     src={item.poster_path

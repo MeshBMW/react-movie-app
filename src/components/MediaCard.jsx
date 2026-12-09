@@ -36,7 +36,7 @@ const MediaCard = ({ media, mediaType, layout = "poster" }) => {
 
   return (
       <div className={isHorizontal ? "movie-card movie-card-horizontal" : "movie-card"} onClick={handleClick}>
-        <Link to={`/${type}/${id}`} state={{backgroundLocation : location}}>
+        <Link to={`/watch/${type}/${id}`} state={{ from: location }}>
           <img
             src={imageSrc}
             alt={displayTitle}

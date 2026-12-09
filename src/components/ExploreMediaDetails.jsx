@@ -6,7 +6,8 @@ import { useLanguage } from "../context/language-context.js";
 
 const ExploreMediaDetails = ({
     title, showFilters, errorMessage, isLoading, items, hasMore, sentinelRef, type,
-    genreId, genres, yearOptions, year, setGenreId, setYear
+    genreId, genres, yearOptions, year, setGenreId, setYear,
+    keywordId, keywordName, clearKeyword
   }) => {
     const { t } = useLanguage();
     const categories = [
@@ -56,6 +57,9 @@ const ExploreMediaDetails = ({
                     year={year}
                     setGenreId={setGenreId}
                     setYear={setYear}
+                    keywordId={keywordId}
+                    keywordName={keywordName}
+                    clearKeyword={clearKeyword}
                     t={t}
                 />
             )}

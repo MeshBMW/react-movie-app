@@ -81,8 +81,8 @@ function Wrapper({
               </p>
             )}
             <Link
-              to={`/${featuredType}/${featuredMedia.id}`}
-              state={{ backgroundLocation: location.state?.backgroundLocation ?? location }}
+              to={`/watch/${featuredType}/${featuredMedia.id}`}
+              state={{ from: location }}
               className="mt-6 inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-[#10121a] transition hover:bg-amber-200"
             >
               {t("home.exploreTitle")} <span aria-hidden="true">→</span>

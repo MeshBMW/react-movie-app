@@ -65,6 +65,7 @@ function Navbar() {
                         <NavLink to="/explore/trending" className={linkClass}>{t("nav.discover")}</NavLink>
                         <NavLink to="/explore/movie" className={linkClass}>{t("nav.movies")}</NavLink>
                         <NavLink to="/explore/tv" className={linkClass}>{t("nav.series")}</NavLink>
+                        <NavLink to="/watch" className={linkClass}>{t("nav.watch")}</NavLink>
                         <NavLink to="/watchlist" className={linkClass}>
                             {t("nav.list")}
                             {favorites.length > 0 && (
@@ -132,10 +133,11 @@ function Navbar() {
                 )}
             </header>
 
-            <nav aria-label={t("nav.mobile")} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-white/10 bg-[#0c0d13]/95 px-3 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 backdrop-blur-xl md:hidden">
+            <nav aria-label={t("nav.mobile")} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-white/10 bg-[#0c0d13]/95 px-3 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 backdrop-blur-xl md:hidden">
                 {[
                     { to: "/", label: t("nav.home"), icon: "⌂", end: true },
                     { to: "/explore/trending", label: t("nav.discover"), icon: "⌕" },
+                    { to: "/watch", label: t("nav.watch"), icon: "▶" },
                     { to: "/watchlist", label: t("nav.list"), icon: "♡" },
                 ].map(({ to, label, icon, end }) => (
                     <NavLink

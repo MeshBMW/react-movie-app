@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { discoverMedia, getGenres, getTrendingAll } from "../services/tmdb.js";
 import ExploreMediaDetails from "../components/ExploreMediaDetails.jsx";
 import { useLanguage } from "../context/language-context.js";
 
-function ExploreView({ type }) {
+function ExploreView({ type, keywordId, keywordName, clearKeyword }) {
   const { locale, t } = useLanguage();
   const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
@@ -47,7 +47,7 @@ function ExploreView({ type }) {
       try {
         const data = type === "trending"
           ? await getTrendingAll(1, locale)
-          : await discoverMedia(type, { page: 1, genreId, year, locale });
+          : await discoverMedia(type, { page: 1, genreId, year, keywordId, locale });
         if (cancelled) return;
         const results = (data.results || []).filter((item) => item.media_type !== "person");
         setItems(results);
@@ -63,7 +63,7 @@ function ExploreView({ type }) {
 
     loadFirstPage();
     return () => { cancelled = true; };
-  }, [type, genreId, year, locale, t]);
+  }, [type, genreId, year, keywordId, locale, t]);
 
   useEffect(() => {
     const node = sentinelRef.current;
@@ -92,7 +92,7 @@ function ExploreView({ type }) {
       try {
         const data = type === "trending"
           ? await getTrendingAll(page, locale)
-          : await discoverMedia(type, { page, genreId, year, locale });
+          : await discoverMedia(type, { page, genreId, year, keywordId, locale });
         if (cancelled) return;
         const results = (data.results || []).filter((item) => item.media_type !== "person");
         setItems((prev) => [...prev, ...results]);
@@ -108,7 +108,7 @@ function ExploreView({ type }) {
 
     loadNextPage();
     return () => { cancelled = true; };
-  }, [page, type, genreId, year, locale, t]);
+  }, [page, type, genreId, year, keywordId, locale, t]);
 
   const title = type === "movie" ? t("home.topRated") : type === "tv" ? t("home.popularTv") : t("home.trending");
   const hasMore = page < totalPages;
@@ -129,14 +129,28 @@ function ExploreView({ type }) {
         items={items}
         sentinelRef={sentinelRef}
         type={type}
+        keywordId={keywordId}
+        keywordName={keywordName}
+        clearKeyword={clearKeyword}
     />
   );
 }
 
 function ExplorePage() {
   const { type } = useParams(); // 'trending' | 'movie' | 'tv'
+  const [searchParams, setSearchParams] = useSearchParams();
   const { locale } = useLanguage();
-  // key={type} forces a full remount (fresh state, fresh filters) when switching category
-  return <ExploreView key={`${type}-${locale}`} type={type} />;
+  const keywordId = searchParams.get("keyword") ?? "";
+  const keywordName = searchParams.get("keywordName") ?? "";
+  const clearKeyword = () => setSearchParams(new URLSearchParams());
+  return (
+    <ExploreView
+      key={`${type}-${locale}-${keywordId}`}
+      type={type}
+      keywordId={keywordId}
+      keywordName={keywordName}
+      clearKeyword={clearKeyword}
+    />
+  );
 }
 export default ExplorePage;

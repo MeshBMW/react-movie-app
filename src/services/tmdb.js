@@ -40,12 +40,77 @@ export async function getMediaById(mediaType, id, locale = "en-US") {
   return data;
 }
 
+export async function getWatchPageMedia(mediaType, id, locale = "en-US") {
+  if (!["movie", "tv"].includes(mediaType)) {
+    throw new Error("-[TMDB]-Unsupported media type");
+  }
+  const mediaDetails = mediaType === "movie"
+    ? "credits,release_dates"
+    : "credits,content_ratings";
+  const appendToResponse = [
+    "videos",
+    "images",
+    "recommendations",
+    "similar",
+    "keywords",
+    mediaDetails,
+  ].join(",");
+  const response = await fetch(
+    `${API_BASE_URL}/${mediaType}/${id}?include_adult=false&language=${encodeURIComponent(locale)}&append_to_response=${appendToResponse}`,
+    API_OPTIONS
+  );
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.status_message || `-[TMDB]-Failed to fetch ${mediaType} watch page`);
+  }
+  return data;
+}
+
+export async function getCollectionById(collectionId, locale = "en-US") {
+  const response = await fetch(
+    `${API_BASE_URL}/collection/${collectionId}?language=${encodeURIComponent(locale)}`,
+    API_OPTIONS
+  );
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.status_message || "-[TMDB]-Failed to fetch collection");
+  }
+  return data;
+}
+
+export async function getSeasonByNumber(seriesId, seasonNumber, locale = "en-US") {
+  const response = await fetch(
+    `${API_BASE_URL}/tv/${seriesId}/season/${seasonNumber}?language=${encodeURIComponent(locale)}`,
+    API_OPTIONS
+  );
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.status_message || "-[TMDB]-Failed to fetch season");
+  }
+  return data;
+}
+
 export async function getTrendingAll(page = 1, locale = "en-US") {
   const response = await fetch(
     `${API_BASE_URL}/trending/all/day?page=${page}&language=${encodeURIComponent(locale)}`, API_OPTIONS);
   const data = await response.json();
   if (!response.ok) throw new Error(data.status_message || "-[TMDB]-Failed to fetch trending");
   return data;
+}
+
+export async function getMediaVideos(mediaType, id, locale = "en-US") {
+  if (!["movie", "tv"].includes(mediaType)) {
+    throw new Error("-[TMDB]-Unsupported media type");
+  }
+  const response = await fetch(
+    `${API_BASE_URL}/${mediaType}/${id}/videos?language=${encodeURIComponent(locale)}`,
+    API_OPTIONS
+  );
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.status_message || `-[TMDB]-Failed to fetch ${mediaType} videos`);
+  }
+  return data.results ?? [];
 }
 
 export async function searchMulti(query, page = 1, locale = "en-US") {
@@ -59,7 +124,7 @@ export async function searchMulti(query, page = 1, locale = "en-US") {
 }
 
 export async function discoverMedia(mediaType,
-  { page = 1, genreId = "", year = "", locale = "en-US" } = {}) {
+  { page = 1, genreId = "", year = "", keywordId = "", locale = "en-US" } = {}) {
   const params = new URLSearchParams({
     include_adult: "false",
     page: String(page),
@@ -68,6 +133,7 @@ export async function discoverMedia(mediaType,
   });
   if (genreId) params.set("with_genres", genreId);
   if (year) params.set(mediaType === "tv" ? "first_air_date_year" : "primary_release_year", year);
+  if (keywordId) params.set("with_keywords", keywordId);
 
   const response = await fetch(`${API_BASE_URL}/discover/${mediaType}?${params.toString()}`, API_OPTIONS);
   const data = await response.json();
@@ -92,6 +158,42 @@ export async function getGenres(mediaType, locale = "en-US") {
   const data = await response.json();
   if (!response.ok) throw new Error(data.status_message || `-[TMDB]-Failed to fetch ${mediaType} genres`);
   return data.genres || [];
+}
+
+export async function getWatchProviders(mediaType, id) {
+  const response = await fetch(
+    `${API_BASE_URL}/${mediaType}/${id}/watch/providers`,
+    API_OPTIONS
+  );
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.status_message || `-[TMDB]-Failed to fetch ${mediaType} watch providers`);
+  }
+  return data.results || {};
+}
+
+export async function getCountries(locale = "en-US") {
+  const response = await fetch(
+    `${API_BASE_URL}/configuration/countries?language=${encodeURIComponent(locale)}`,
+    API_OPTIONS
+  );
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.status_message || "-[TMDB]-Failed to fetch countries");
+  }
+  return data;
+}
+
+export async function getPersonById(personId, locale = "en-US") {
+  const response = await fetch(
+    `${API_BASE_URL}/person/${personId}?language=${encodeURIComponent(locale)}&append_to_response=combined_credits`,
+    API_OPTIONS
+  );
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.status_message || "-[TMDB]-Failed to fetch person details");
+  }
+  return data;
 }
 
 export function getTrailer(videos) {

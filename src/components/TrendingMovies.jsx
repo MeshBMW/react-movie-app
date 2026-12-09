@@ -3,7 +3,6 @@ import { useLanguage } from "../context/language-context.js";
 
 const TrendingMovies = ({ trendingMovies }) => {
   const location = useLocation();
-  const backgroundLocation = location.state?.backgroundLocation ?? location;
   const { t } = useLanguage();
 
   return (
@@ -15,9 +14,7 @@ const TrendingMovies = ({ trendingMovies }) => {
             {trendingMovies.map((movie, i) => (
               <li key={movie.$id}>
                 <p className="trending-rank">{i + 1}</p>
-                <Link to={`/${movie.media_type || "movie"}/${movie.movie_id}`}
-                   state={{ backgroundLocation }}
-                >
+                <Link to={`/watch/${movie.media_type || "movie"}/${movie.movie_id}`} state={{ from: location }}>
                   <img
                     src={movie.poster_url}
                     alt={movie.searchTerm || t("trending.fallbackAlt")}
