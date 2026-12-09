@@ -45,11 +45,11 @@ html {
     @apply min-h-screen relative bg-primary;
   }
 
-    header {
+    .wrapper > header {
         @apply mt-3 sm:mt-10;
     }
 
-    header img {
+    .wrapper > header img {
         @apply w-full max-w-[220px] sm:max-w-lg h-auto object-contain mx-auto drop-shadow-md;
     }
 }
@@ -383,8 +383,19 @@ html {
 .movie-card {
     animation: card-in 0.7s cubic-bezier(.16,1,.3,1) both;
 }
+@media (max-width: 639px) {
+  .movie-card {
+    animation: none;
+  }
+}
 .movie-card:hover img {
     box-shadow: 0 20px 40px -12px rgba(171, 139, 255, 0.45);
+}
+@media (hover: none) {
+  .movie-card:hover img {
+    box-shadow: none;
+    transform: none;
+  }
 }
 .movie-card:active {
     transform: translateY(-2px) scale(0.99);

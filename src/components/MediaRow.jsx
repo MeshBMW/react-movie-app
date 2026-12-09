@@ -68,6 +68,8 @@ function MediaRow({ title, items, mediaType }) {
                       : "/images/no-movie.png"
                     }
                     alt={displayTitle}
+                    loading="lazy"
+                    decoding="async"
                   />
                   <p className="movie-title">{displayTitle}</p>
                   <p className="movie-review">

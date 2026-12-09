@@ -40,6 +40,8 @@ const MediaCard = ({ media, mediaType, layout = "poster" }) => {
           <img
             src={imageSrc}
             alt={displayTitle}
+            loading="lazy"
+            decoding="async"
             className="transition-transform duration-300 hover:scale-[1.03]"
           />
 

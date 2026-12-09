@@ -43,7 +43,14 @@ function Wrapper({
           {featuredMedia.backdrop_path && (
             <img
               src={`https://image.tmdb.org/t/p/w1280/${featuredMedia.backdrop_path}`}
+              srcSet={[
+                `https://image.tmdb.org/t/p/w780/${featuredMedia.backdrop_path} 780w`,
+                `https://image.tmdb.org/t/p/w1280/${featuredMedia.backdrop_path} 1280w`,
+              ].join(", ")}
+              sizes="(max-width: 640px) 100vw, 1280px"
               alt=""
+              fetchPriority="high"
+              decoding="async"
               className="absolute inset-0 -z-20 h-full w-full object-cover"
             />
           )}

@@ -18,7 +18,12 @@ const TrendingMovies = ({ trendingMovies }) => {
                 <Link to={`/${movie.media_type || "movie"}/${movie.movie_id}`}
                    state={{ backgroundLocation }}
                 >
-                  <img src={movie.poster_url} alt={movie.searchTerm || t("trending.fallbackAlt")} />
+                  <img
+                    src={movie.poster_url}
+                    alt={movie.searchTerm || t("trending.fallbackAlt")}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </Link>
               </li>
             ))}

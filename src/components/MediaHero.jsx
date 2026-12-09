@@ -45,17 +45,6 @@ const MediaHero = ({ movie, mediaType, releaseYear, certification, genres,
 
       {!showTrailer && <div className="movie-hero-overlay" />}
 
-      {!showTrailer && trailer && (
-        <button
-          type="button"
-          onClick={() => setShowTrailer(true)}
-          className="absolute left-1/2 top-[42%] z-10 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/40 bg-black/35 text-2xl text-white shadow-xl backdrop-blur transition hover:scale-105 hover:bg-black/60 sm:size-20"
-          aria-label={t("detail.playTrailer", { title: displayTitle })}
-        >
-          <span aria-hidden="true" className="ml-1">▶</span>
-        </button>
-      )}
-
       {showTrailer && (
         <button
           type="button"
