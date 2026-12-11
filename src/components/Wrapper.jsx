@@ -18,7 +18,7 @@ function Wrapper({
   return (
     <div className="wrapper">
       <header className="relative z-20 isolate overflow-visible rounded-3xl border border-white/10 bg-gradient-to-br from-[#171b27] via-[#11131d] to-[#090a10] px-5 py-8 shadow-2xl shadow-black/20 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
-        <div className="pointer-events-none absolute right-0 top-0 -z-10 size-56 rounded-full bg-violet-500/15 blur-3xl sm:-right-20 sm:-top-32 sm:size-96" />
+        <div className="pointer-events-none hidden sm:block absolute right-0 top-0 -z-10 size-56 rounded-full bg-violet-500/15 blur-3xl sm:-right-20 sm:-top-32 sm:size-96" />
         <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-amber-300">
           {t("home.eyebrow")}
         </p>
@@ -41,6 +41,8 @@ function Wrapper({
       {featuredMedia && (
         <section className="relative isolate min-h-[22rem] overflow-hidden rounded-3xl border border-white/10 bg-[#10121a] sm:min-h-[28rem]">
           {featuredMedia.backdrop_path && (
+            <picture>
+            <source media="(max-width: 639px)" srcSet={`https://image.tmdb.org/t/p/w780/${featuredMedia.backdrop_path}`} />
             <img
               src={`https://image.tmdb.org/t/p/w1280/${featuredMedia.backdrop_path}`}
               srcSet={[
@@ -53,6 +55,7 @@ function Wrapper({
               decoding="async"
               className="absolute inset-0 -z-20 h-full w-full object-cover"
             />
+            </picture>
           )}
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#080910] via-[#080910]/80 to-[#080910]/10" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#080910]/90 via-transparent to-black/10" />
@@ -112,6 +115,7 @@ function Wrapper({
         items={horrorMovies}
         mediaType="movie"
         exploreType="movie"
+        exploreGenre="27"
         isLoading={isLoading}
         errorMessage={isSearchMode ? '' : errorMessage}
       />

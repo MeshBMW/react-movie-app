@@ -1,3 +1,4 @@
+import ResponsiveMediaImage from "./ResponsiveMediaImage.jsx";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "../context/language-context.js";
@@ -11,6 +12,7 @@ function MediaRow({ title, items, mediaType }) {
   const { t } = useLanguage();
 
   const updateScrollButtons = () => {
+    if (window.matchMedia("(max-width: 639px)").matches) return;
     const el = scrollRef.current;
     if (!el) return;
     setCanScrollLeft(el.scrollLeft > 4);
@@ -60,12 +62,10 @@ function MediaRow({ title, items, mediaType }) {
             return (
               <li key={item.id}>
                 <Link to={`/watch/${type}/${item.id}`} state={{ from: location }}>
-                  <img
+                  <ResponsiveMediaImage
                     className="similar-movies-img"
-                    src={item.poster_path
-                      ? `https://image.tmdb.org/t/p/w342/${item.poster_path}`
-                      : "/images/no-movie.png"
-                    }
+                    path={item.poster_path}
+                    sizes="(max-width: 767px) 100px, 170px"
                     alt={displayTitle}
                     loading="lazy"
                     decoding="async"

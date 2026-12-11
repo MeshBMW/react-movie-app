@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
-import { useState } from "react";
+import { memo, useState } from "react";
+import ResponsiveMediaImage from "./ResponsiveMediaImage.jsx";
 import useRipple from "../hooks/useRipple.js";
 import { useFavoritesContext } from "../utils/favorites-context.js";
 import { useLanguage } from "../context/language-context.js";
@@ -30,15 +31,13 @@ const MediaCard = ({ media, mediaType, layout = "poster" }) => {
     }
   };
 
-  const imageSrc = isHorizontal
-    ? (backdrop_path ? `https://image.tmdb.org/t/p/w500/${backdrop_path}` : "/images/no-movie.png")
-    : (poster_path ? `https://image.tmdb.org/t/p/w400/${poster_path}` : "/images/no-movie.png");
 
   return (
       <div className={isHorizontal ? "movie-card movie-card-horizontal" : "movie-card"} onClick={handleClick}>
         <Link to={`/watch/${type}/${id}`} state={{ from: location }}>
-          <img
-            src={imageSrc}
+          <ResponsiveMediaImage
+            path={isHorizontal ? backdrop_path : poster_path}
+            horizontal={isHorizontal}
             alt={displayTitle}
             loading="lazy"
             decoding="async"
@@ -56,7 +55,7 @@ const MediaCard = ({ media, mediaType, layout = "poster" }) => {
         </div>
     </Link>
         {media.vote_average > 0 && (
-          <span className="absolute left-2 top-2 z-10 rounded-full border border-white/15 bg-black/70 px-2 py-1 text-[11px] font-bold text-white shadow backdrop-blur">
+          <span className="hidden sm:inline-block absolute left-2 top-2 z-10 rounded-full border border-white/15 bg-black/70 px-2 py-1 text-[11px] font-bold text-white shadow backdrop-blur">
             <span className="text-amber-300">★</span> {media.vote_average.toFixed(1)}
           </span>
         )}
@@ -64,7 +63,7 @@ const MediaCard = ({ media, mediaType, layout = "poster" }) => {
             type="button"
             disabled={isLoading || !canManageWatchlist}
             title={!canManageWatchlist ? t("verification.requiredForWatchlist") : undefined}
-            className="absolute right-1.5 top-1.5 z-10 grid size-7 place-items-center rounded-full border border-white/15 bg-black/70 text-base text-white shadow backdrop-blur transition hover:scale-105 hover:bg-black/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 sm:right-2 sm:top-2 sm:size-9 sm:text-xl"
+            className="absolute right-1.5 top-1.5 z-10 hidden sm:grid size-7 place-items-center rounded-full border border-white/15 bg-black/70 text-base text-white shadow backdrop-blur transition hover:scale-105 hover:bg-black/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 sm:right-2 sm:top-2 sm:size-9 sm:text-xl"
             onClick={handleFavoriteToggle}
             aria-label={favourite ? t("favorite.remove") : t("favorite.add")}
             aria-pressed={favourite}
@@ -77,4 +76,4 @@ const MediaCard = ({ media, mediaType, layout = "poster" }) => {
       </div>
   );
 };
-export default MediaCard;
+export default memo(MediaCard);

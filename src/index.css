@@ -436,3 +436,21 @@ html {
     display: none;
   }
 }
+/* Avoid expensive paint effects and forced snapping during mobile scrolling. */
+@media (max-width: 639px) {
+  html { scroll-behavior: auto; }
+  .movie-card,
+  .movie-card img,
+  .movie-row .similar-movies-img {
+    transition: none;
+    animation: none;
+    box-shadow: none;
+  }
+  .movie-card:active,
+  .movie-card:hover img,
+  .movie-row .similar-movies-img:hover { transform: none; }
+  .all-movies ul {
+    scroll-behavior: auto;
+    scroll-snap-type: x proximity;
+  }
+}

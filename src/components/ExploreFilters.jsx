@@ -46,11 +46,7 @@ const ExploreFilters = ({
         <button
           type="button"
           className="clear-filters-btn h-10"
-          onClick={() => {
-            setGenreId("");
-            setYear("");
-            if (keywordId) clearKeyword();
-          }}
+          onClick={clearKeyword}
         >
           {t("explore.clear")}
         </button>

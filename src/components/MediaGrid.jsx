@@ -4,13 +4,14 @@ import MediaCard from "./MediaCard.jsx";
 import MovieCardSkeleton from "../utils/MovieCardSkeleton.jsx";
 import { useLanguage } from "../context/language-context.js";
 
-function MediaGrid({ title, items, mediaType, exploreType, isLoading, errorMessage, cardLayout="poster" }) {
+function MediaGrid({ title, items, mediaType, exploreType, exploreGenre, isLoading, errorMessage, cardLayout="poster" }) {
   const { t } = useLanguage();
   const scrollRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
   const updateScrollButtons = () => {
+    if (window.matchMedia("(max-width: 639px)").matches) return;
     const el = scrollRef.current;
     if (!el) return;
     setCanScrollLeft(el.scrollLeft > 4);
@@ -39,7 +40,7 @@ function MediaGrid({ title, items, mediaType, exploreType, isLoading, errorMessa
   return (
     <section className={cardLayout === "horizontal" ? "all-movies all-movies-horizontal" : "all-movies"}>
       <div className='paragraph'>
-        {exploreType ? <Link to={`/explore/${exploreType}`}>{heading}</Link> : heading}
+        {exploreType ? <Link to={`/explore/${exploreType}${exploreGenre ? `?genre=${encodeURIComponent(exploreGenre)}` : ""}`}>{heading}</Link> : heading}
       </div>
 
       {isLoading ? (
